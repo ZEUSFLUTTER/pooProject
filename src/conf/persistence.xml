@@ -9,45 +9,20 @@
 
         <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
 
-        <!--
-            Source de données JNDI configurée dans GlassFish
-            via le fichier setup/glassfish-resources.xml.
-        -->
         <jta-data-source>jdnipooa3306</jta-data-source>
 
-        <!--
-            Déclaration explicite des entités du domaine événementiel.
-            On liste les classes une par une pour avoir le contrôle total
-            sur ce qui est mappé (plutôt que exclude-unlisted-classes=false).
-        -->
-        <class>entities.Personne</class>
-        <class>entities.Organisateur</class>
-        <class>entities.Client</class>
-        <class>entities.Gerant</class>
-        <class>entities.Evenement</class>
-        <class>entities.Billet</class>
+        <class>com.ksoft.parametre.entities.Personne</class>
+        <class>com.ksoft.parametre.entities.Organisateur</class>
+        <class>com.ksoft.parametre.entities.Client</class>
+        <class>com.ksoft.parametre.entities.Gerant</class>
+        <class>com.ksoft.parametre.entities.Evenement</class>
+        <class>com.ksoft.parametre.entities.Billet</class>
 
-        <!--
-            On exclut les classes non listées pour éviter que JPA
-            ne tente de mapper les anciennes entités Departement/Direction
-            si leurs fichiers .class traînent encore dans le classpath.
-        -->
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>
-            <!--
-                "create" : JPA crée les tables si elles n'existent pas.
-                En production, passer à "none" pour ne pas risquer de
-                recréer les tables et perdre les données.
-            -->
             <property name="javax.persistence.schema-generation.database.action"
                       value="create"/>
-
-            <!--
-                Active les logs SQL d'EclipseLink en développement.
-                Très utile pour voir les requêtes générées et déboguer.
-                Commenter ou mettre à false en production.
-            -->
             <property name="eclipselink.logging.level.sql" value="FINE"/>
             <property name="eclipselink.logging.parameters" value="true"/>
         </properties>
