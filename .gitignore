@@ -1,0 +1,34 @@
+# --- NetBeans / Ant Specific ---
+build/
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+nbactions.xml
+nb-configuration.xml
+
+# --- GlassFish / Application Server Specific ---
+# On ignore les fichiers de déploiement générés par le serveur
+setup.xml
+glassfish-resources.xml.LCK
+
+# --- Libraries ---
+# On ignore les fichiers .jar s'ils sont dans un dossier lib
+# Mais on garde souvent les drivers spécifiques si nécessaire
+# lib/
+*.jar
+*.war
+*.ear
+
+# --- OS / IDE General ---
+.DS_Store
+Thmubs.db
+*.bak
+*.log
+*.tmp
+
+# --- Java Specific ---
+*.class
+
+# ide
+/.idea

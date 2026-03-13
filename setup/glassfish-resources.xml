@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE resources PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Resource Definitions//EN" "http://glassfish.org/dtds/glassfish-resources_1_5.dtd">
+<resources>
+    <jdbc-connection-pool 
+        name="mysql_cites_Pool" 
+        res-type="javax.sql.DataSource" 
+        datasource-classname="com.mysql.cj.jdbc.MysqlDataSource" 
+        pooling="true">
+        <property name="URL" value="jdbc:mysql://localhost:3306/poo_a?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC&amp;zeroDateTimeBehavior=CONVERT_TO_NULL"/>
+        <property name="User" value="root"/>
+        <property name="Password" value="password"/>
+        <property name="serverName" value="localhost"/>
+        <property name="portNumber" value="3306"/>
+        <property name="databaseName" value="poo_a"/>
+    </jdbc-connection-pool>
+
+    <jdbc-resource 
+        enabled="true" 
+        jndi-name="jdnipooa3306" 
+        pool-name="mysql_cites_Pool" 
+        object-type="user">
+        <description>Connexion pour le projet POO</description>
+    </jdbc-resource>
+</resources>

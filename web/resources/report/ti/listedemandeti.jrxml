@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ecrilot" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="10" isSummaryNewPage="true" isSummaryWithPageHeaderAndFooter="true" isFloatColumnFooter="true" uuid="7a2cbf8f-c76b-43c3-8971-e39a92999342">
+	<property name="ireport.zoom" value="1.363636363636364"/>
+	<property name="ireport.x" value="24"/>
+	<property name="ireport.y" value="165"/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<style name="table_CH" mode="Opaque" backcolor="#CCCCCC" fill="Solid">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TD" mode="Opaque" fill="Solid">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<parameter name="LIBELLE_AGENCE" class="java.lang.String">
+		<defaultValueExpression><![CDATA["A.S.J.D SIEGE"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="TITRE_ETAT" class="java.lang.String">
+		<defaultValueExpression><![CDATA["JOURNAL DES OPERATIONS DE CAISSE : "+$P{LIBELLE_CAISSE}+"\n"+$P{DATE_DEBUT}+" au "+$P{DATE_FIN}]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ADRESSE_AGENCE" class="java.lang.String"/>
+	<parameter name="BP_AGENCE" class="java.lang.String"/>
+	<parameter name="DATE_EDITION" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Edité le "+(new java.text.SimpleDateFormat("dd/MM/yyyy")).format(new java.util.Date())]]></defaultValueExpression>
+	</parameter>
+	<parameter name="LIBELLE_CAISSE" class="java.lang.String"/>
+	<parameter name="DATE_DEBUT" class="java.lang.String"/>
+	<parameter name="DATE_FIN" class="java.lang.String"/>
+	<parameter name="REPORT" class="java.lang.String"/>
+	<parameter name="CAISSIER" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Caissier"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="INSTITUTION" class="java.lang.String">
+		<defaultValueExpression><![CDATA["COCEC"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="FICHIER_EXCEL" class="java.lang.Boolean"/>
+	<field name="requete" class="java.lang.String"/>
+	<field name="codeDemande" class="java.lang.String"/>
+	<field name="motifDemande" class="java.lang.String"/>
+	<field name="detailDemande" class="java.lang.String"/>
+	<field name="observationDemande" class="java.lang.String"/>
+	<field name="etatDemande" class="java.lang.String"/>
+	<field name="transmitDemande" class="java.lang.String"/>
+	<field name="travauxDemande" class="java.lang.String"/>
+	<field name="poste" class="java.lang.String"/>
+	<field name="demandeur" class="java.lang.String"/>
+	<field name="chefdepartement" class="java.lang.String"/>
+	<field name="directeur" class="java.lang.String"/>
+	<field name="executant" class="java.lang.String"/>
+	<field name="direction" class="java.lang.String"/>
+	<field name="departement" class="java.lang.String"/>
+	<field name="dateDemande" class="java.util.Date"/>
+	<field name="dateReception" class="java.util.Date"/>
+	<field name="dateReceptionsouhaite" class="java.util.Date"/>
+	<field name="datechefdepartementDemande" class="java.util.Date"/>
+	<field name="datedirecteurDemande" class="java.util.Date"/>
+	<field name="datetraiterDemande" class="java.util.Date"/>
+	<field name="datelancementDemande" class="java.util.Date"/>
+	<group name="Dossier">
+		<groupExpression><![CDATA[$F{codeDemande}]]></groupExpression>
+		<groupHeader>
+			<band height="98">
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+					<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" mode="Transparent" x="254" y="5" width="300" height="15" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF" uuid="b10acc8a-8364-42f9-a7b6-3b79a95d2899"/>
+					<box>
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle" rotation="None" markup="none">
+						<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Code demande: "+$F{codeDemande}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="31" width="149" height="14" uuid="33a14faa-f9e5-458f-b764-2355745639b4"/>
+					<box>
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[DEPARTEMENT DEMANDEUR :]]></text>
+				</staticText>
+				<line>
+					<reportElement x="150" y="43" width="404" height="1" uuid="34974744-d2bf-4a28-873f-e45cf250af97"/>
+					<graphicElement>
+						<pen lineStyle="Dotted"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="0" y="57" width="117" height="14" uuid="2e8893e6-57bd-43b3-9c20-40ab93c1375a"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[NOM DU  DEMANDEUR :]]></text>
+				</staticText>
+				<line>
+					<reportElement x="123" y="69" width="250" height="1" uuid="61ee991f-826a-4ddd-9fe8-c13bd58d8be8"/>
+					<graphicElement>
+						<pen lineStyle="Dotted"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="378" y="57" width="65" height="14" uuid="a71cf183-c4d7-4251-a585-559a0ebb0b92"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[N° D'APPEL :]]></text>
+				</staticText>
+				<line>
+					<reportElement x="445" y="69" width="109" height="1" uuid="dfad7ee8-2829-440a-8ce9-35bc09404063"/>
+					<graphicElement>
+						<pen lineStyle="Dotted"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="0" y="80" width="117" height="14" uuid="c65f92a4-0b25-49af-87f0-7d3dfbf3e0ab"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[TRAVAIL  DEMANDE :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="150" y="31" width="402" height="14" uuid="73a3a04c-48aa-4193-990c-7adf3b2258ea"/>
+					<textFieldExpression><![CDATA[$F{departement}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="120" y="57" width="250" height="14" uuid="a12bfb2f-e8a0-4bec-8e5d-6cf90c21fbb6"/>
+					<textFieldExpression><![CDATA[$F{demandeur}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="431">
+				<break>
+					<reportElement x="0" y="422" width="100" height="1" uuid="8454a1db-e041-48dd-952b-5afc12d463fc"/>
+				</break>
+				<staticText>
+					<reportElement x="0" y="7" width="125" height="14" uuid="fb250126-247d-43b9-bca4-fb630a53a13c"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[MOTIF DE LA  DEMANDE :]]></text>
+				</staticText>
+				<line>
+					<reportElement x="128" y="20" width="427" height="1" uuid="eac15ebd-3e0a-4f6f-a57e-0bedfd07ca08"/>
+					<graphicElement>
+						<pen lineStyle="Dotted"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="0" y="31" width="122" height="14" uuid="daff1e3a-74e5-45d7-bf7d-7f45642415c1"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[DATE DE LA  DEMANDE :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="249" y="31" width="199" height="14" uuid="f54d3658-59f4-46ed-8335-802ceaf405a3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[DATE DE FIN D'EXECUTION SOUHAITEE :]]></text>
+				</staticText>
+				<line>
+					<reportElement x="445" y="44" width="109" height="1" uuid="833b0d1d-5330-4e7e-8ad0-88bc3a60e1eb"/>
+					<graphicElement>
+						<pen lineStyle="Dotted"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="126" y="44" width="123" height="1" uuid="fd04d797-ef54-4de5-a16f-a58a5ae24973"/>
+					<graphicElement>
+						<pen lineStyle="Dotted"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="0" y="166" width="555" height="19" uuid="5c559039-4dc5-4bf2-ac33-58ed38b9bc57"/>
+					<textElement textAlignment="Center">
+						<font size="14" isBold="false"/>
+					</textElement>
+					<text><![CDATA[PARTIE RESERVEE AU DEPARTEMENT INFORMATIQUE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="75" width="71" height="29" uuid="7a36ea42-2fad-41b9-94e1-d998b9cf5c44"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[Signature du Demandeur]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="244" y="75" width="88" height="29" uuid="2ab17c1d-5292-4b31-bec8-5bdfae250109"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[Signature du Chef Département]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="472" y="75" width="67" height="29" uuid="ec0fa11d-163a-45d6-97dc-d74412ac1d88"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[Visa du Directeur]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="204" width="370" height="14" uuid="96afd104-35ec-457a-a7f9-74e45405d4ef"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[DATE DE RECEPTION DE LA FICHE PAR LE RESPONSABLE INFORMATIQUE :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="228" width="71" height="14" uuid="e852fd4d-8da5-49b2-89b5-051feb67c9f1"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[TRANSMIS A :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="254" width="39" height="14" uuid="2f5991a8-8db9-427e-8268-f134852d4bd9"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[POUR :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1" y="276" width="118" height="14" uuid="fee0f87e-52f5-47e6-8ae0-0ecd99767d15"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[DATE DE REALISATION :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="302" width="85" height="14" uuid="c951c5db-3ab4-4ffb-aad0-34323bf34ff2"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[OBSERVATIONS :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="472" y="347" width="82" height="28" uuid="9e6e4aae-ebc9-487a-8aaf-293c0777fb74"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[Visa Directeur Informatique]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="347" width="100" height="28" uuid="e8541198-5833-473d-868a-56c3d9a99b73"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[Nom et SIgnature agent exécutant]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="128" y="7" width="424" height="14" uuid="dc820df0-365c-4760-b675-48e1ecd58d37"/>
+					<textFieldExpression><![CDATA[$F{motifDemande}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="126" y="31" width="118" height="14" uuid="6f410e30-4cf8-4259-b52f-e29f14ad85ea"/>
+					<textFieldExpression><![CDATA[$F{dateDemande}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="448" y="31" width="104" height="14" uuid="e059c42a-00f0-4c23-bf4c-71e962743f6e"/>
+					<textFieldExpression><![CDATA[$F{dateReceptionsouhaite}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="4" y="115" width="118" height="14" uuid="cf841c0a-7a6f-4d2f-a301-58ae95393352"/>
+					<textFieldExpression><![CDATA[$F{datelancementDemande}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="229" y="115" width="118" height="14" uuid="0c79bf88-3aed-44fd-a328-d9c4c8bcde9a"/>
+					<textFieldExpression><![CDATA[$F{datechefdepartementDemande}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="434" y="115" width="118" height="14" uuid="7ab6a85f-000f-4a40-8f57-0e5b96a050b3"/>
+					<textFieldExpression><![CDATA[$F{datedirecteurDemande}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="378" y="204" width="118" height="14" uuid="548ccf9d-59f9-46b9-b000-aaae874c0026"/>
+					<textFieldExpression><![CDATA[$F{dateReception}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="85" y="228" width="424" height="14" uuid="a0c2347b-b811-4544-a00d-f7c2ac72c8d7"/>
+					<textFieldExpression><![CDATA[$F{transmitDemande}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="48" y="254" width="504" height="14" uuid="f247551a-520a-45af-96eb-56a6e81e9da1"/>
+					<textFieldExpression><![CDATA[$F{travauxDemande}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="128" y="276" width="118" height="14" uuid="c2215314-3024-4534-a38e-b68b3c041b2b"/>
+					<textFieldExpression><![CDATA[$F{datetraiterDemande}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="1" y="317" width="553" height="14" uuid="36072f8b-574f-465e-b9a0-b93de3e0474a"/>
+					<textFieldExpression><![CDATA[$F{observationDemande}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="434" y="375" width="118" height="14" uuid="77e18c99-e581-48ac-b26e-b55a39d6cffd"/>
+					<textFieldExpression><![CDATA[$F{datechefdepartementDemande}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement x="381" y="217" width="123" height="1" uuid="299428cb-de43-4f12-9264-67374ed551cc"/>
+					<graphicElement>
+						<pen lineStyle="Dotted"/>
+					</graphicElement>
+				</line>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="0" y="375" width="118" height="14" uuid="70a08af9-46f4-499f-8baf-918a381adad2"/>
+					<textFieldExpression><![CDATA[$F{datetraiterDemande}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="140">
+			<staticText>
+				<reportElement x="0" y="10" width="176" height="15" uuid="469a1b55-1f40-4d31-9cf6-699032571bdf"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[DIRECTION DE L'INFORMATIQUE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="28" width="176" height="15" uuid="3e22bd10-8059-4dbf-b0ff-6ddebd004d61"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[DEPARTEMENT INFORMATIQUE]]></text>
+			</staticText>
+			<line>
+				<reportElement x="40" y="26" width="60" height="1" uuid="d36d5516-0f2a-4ddb-a3e3-79134a42df3a"/>
+				<graphicElement>
+					<pen lineWidth="1.0" lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="40" y="43" width="60" height="1" uuid="ad2beee7-6070-4f77-b01f-c684c20e9041"/>
+				<graphicElement>
+					<pen lineWidth="1.0" lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="0" y="65" width="555" height="26" uuid="0c24740c-57ae-4a7c-9819-979845ee5483"/>
+				<textElement textAlignment="Center">
+					<font size="17" isBold="true"/>
+				</textElement>
+				<text><![CDATA[FICHE DE DEMANDE DE TRAVAUX INFORMATIQUES]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1" y="121" width="555" height="19" uuid="23c338cb-6932-438c-8f21-402665297530"/>
+				<textElement textAlignment="Center">
+					<font size="14" isBold="false"/>
+				</textElement>
+				<text><![CDATA[PARTIE RESERVEE AU DEPARTEMENT DEMANDEUR]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="17" splitType="Stretch">
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" mode="Transparent" x="0" y="1" width="552" height="13" forecolor="#000000" backcolor="#FFFFFF" uuid="b88816a3-60a5-49a2-96bf-d5c5cd663d83"/>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{requete}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="52" splitType="Stretch">
+			<line>
+				<reportElement x="0" y="1" width="575" height="1" uuid="4142ebf9-0732-4db9-8e73-606844297397"/>
+			</line>
+			<staticText>
+				<reportElement x="175" y="2" width="127" height="12" uuid="1d3ace8b-da6c-4b40-b168-6707b5803912"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[BIA-TOGO Groupe Attijariwafa]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="294" y="2" width="38" height="12" forecolor="#E75641" uuid="78557050-78a4-404b-bbf2-6185a8604c94"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[bank]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="15" width="555" height="10" uuid="2b2eed40-716d-4675-9cdd-1cb5331442af"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Siège social à Lomé: 13, Avenue Sylvanus Olympoio, Boîte Postale 346, Téléphone: (00228) 22 21 32 86, Téléfax (00228) 22 22 02 38]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="24" width="555" height="10" uuid="a6479764-8c01-447a-bdcf-ddf4c27d5764"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[immatriculée au Registre du commerce et du Crédit Mobilier du Togo, sous le numéro TG-LOM 1981 B 1156]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="33" width="555" height="10" uuid="06cfac58-dfd0-446f-88f7-fd0cc5390455"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Société Anonyme avec Conseil d'Administration au capital de dix milliards (10.000.000.000) de Francs CFA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="42" width="555" height="10" uuid="bb40c03b-ff54-4e1e-9c71-039f826436de"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[RC NR 11 B 2166 CI NR TG 005 P-SWIFT : BILTTGTG - www.biat.tg]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+</jasperReport>

@@ -1,0 +1,84 @@
+<ui:composition 
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:ps="http://primefaces.org/spark"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:p="http://primefaces.org/ui">
+    <h:form>
+        <ps:menu>  
+
+            <f:facet name="options">
+                <p:commandButton type="button" icon="fa fa-search Fs18 white" styleClass="Fright"/>
+                <p:inputText placeholder="Search" styleClass="Fright"/>    
+            </f:facet>
+
+            <p:separator rendered="#{loginManagedBean.menuParametre}"/>             
+            <p:submenu label="PARAMETRES" rendered="#{loginManagedBean.menuParametre}">
+                <p:menuitem action="#{loginManagedBean.afficheUtilisateur()}" value="Utilisateur" rendered="#{loginManagedBean.ssmenuParametreUser}"/>
+                <p:menuitem action="#{loginManagedBean.afficheProfil()}" value="Profil" rendered="#{loginManagedBean.ssmenuParametreProfil}" />                   
+                <p:submenu label="Employe" rendered="#{loginManagedBean.menuParametre}">
+                    <p:menuitem action="#{loginManagedBean.afficheEmpoyeDiplome()}" value="Diplome" />
+                    <p:menuitem action="#{loginManagedBean.afficheEmpoyeEvaluer()}" value="Evaluer" /> 
+                    <p:menuitem action="#{loginManagedBean.afficheEmpoyeClasse()}" value="Grades et Echelon" />
+                    <p:menuitem action="#{loginManagedBean.afficheEmpoyeOccupation()}" value="Poste occupé" />
+                </p:submenu>
+                <p:submenu label="Base" >                    
+                    <p:menuitem action="#{loginManagedBean.afficheCitesSession()}" value="Session" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPays()}" value="Pays" />
+                    <p:menuitem action="#{loginManagedBean.afficheBasedirection()}" value="Direction" />
+                    <p:menuitem action="#{loginManagedBean.afficheBasedepartement()}" value="Département" />
+                    <p:menuitem action="#{loginManagedBean.afficheBaseposte()}" value="Poste" />
+                    <p:menuitem action="#{loginManagedBean.afficheBasetypediplome()}" value="Type de Diplome" />
+                    <p:menuitem action="#{loginManagedBean.afficheBaseClasse()}" value="Classe et echelon" />
+                </p:submenu>    
+                <p:submenu label="Permis" >                    
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisTypespecimen()}" value="Description spéciment" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesTypedescriptionPermis()}" value="Type description permis" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisSource()}" value="Source" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisClasse()}" value="Classe" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisEspece()}" value="Espèce" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisAnnexe()}" value="Annexe" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisOrganeGestion()}" value="Organe gestion" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisButtransaction()}" value="But Transaction" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisTypetransaction()}" value="Type transaction" />
+                </p:submenu>    
+            </p:submenu>
+
+            <p:separator  /> 
+            <p:submenu label="PERMIS">
+                <p:menuitem  value="Enregistrement" action="#{loginManagedBean.afficheCitesPermis()}"   />
+                <p:menuitem  value="Validation" action="#{loginManagedBean.afficheCitesPermisValidation()}"   />
+                <p:menuitem  value="Reprise" action="#{loginManagedBean.afficheCitesPermisReprise()}"   />                
+                <p:submenu label="Etat">
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisEtatExport()}" value="Export" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisEtatImport()}" value="Import" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisEtatReexport()}" value="Reexport" />
+                </p:submenu>
+            </p:submenu>
+
+            <p:separator  /> 
+            <p:submenu label="CERTIFICAT">
+                <p:menuitem action="#{loginManagedBean.afficheCitesCertificatArticle()}" value="Article" />
+                <p:submenu label="Nouveau">
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatEspeceAnimal()}" value="Détention d'espèces animal sauvage" /> 
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatObjetArt()}" value="Objet artisanaux en bois" />
+                </p:submenu>
+                <p:submenu label="Validation">
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatEspeceAnimalValidation()}" value="Détention d'espèces animal sauvage" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatObjetArtValidation()}" value="Objet artisanaux en bois" /> 
+                </p:submenu>
+                <p:submenu label="Etat">
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatEspeceAnimalImprListe()}" value="Liste: Détention d'espèces animal sauvage" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatObjetArtImprListe()}" value="Liste: Objet artisanaux en bois" /> 
+                </p:submenu>
+            </p:submenu>
+
+
+            <p:separator  /> 
+
+
+        </ps:menu>
+    </h:form>
+
+</ui:composition> 

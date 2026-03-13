@@ -1,0 +1,99 @@
+<ui:composition 
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:ps="http://primefaces.org/spark"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:p="http://primefaces.org/ui">
+    <h:form>
+        <ps:menu>  
+
+            <f:facet name="options">
+                <p:commandButton type="button" icon="fa fa-search Fs18 white" styleClass="Fright"/>
+                <p:inputText placeholder="Search" styleClass="Fright"/>    
+            </f:facet>
+
+            <p:separator rendered="#{loginManagedBean.menuParametre}" />             
+            <p:submenu label="PARAMETRES" rendered="#{loginManagedBean.menuParametre}">
+                <p:submenu label="Bases" >                    
+                    <p:menuitem action="#{loginManagedBean.afficheCitesSession()}" value="Campagne" rendered="#{loginManagedBean.menuParametre}"/>
+                    <p:menuitem action="#{loginManagedBean.afficheCitesSignataire()}" value="Signataire" rendered="#{loginManagedBean.menuParametre}"/>
+                </p:submenu>    
+                <p:submenu label="Permis + Certificat" rendered="#{loginManagedBean.menuParametre}">                    
+                    <p:menuitem action="#{loginManagedBean.afficheCitesTypedescriptionPermis()}" value="Type description permis"/>
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisSource}" value="Source"/>
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisClasse()}" value="Famille"/>
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisEspece()}" value="Espèce"/>
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisButtransaction()}" value="But Transaction"/>
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPays()}" value="Pays"/>
+                </p:submenu> 
+                <p:menuitem action="#{loginManagedBean.afficheUtilisateur()}" value="Utilisateur" rendered="#{loginManagedBean.ssmenuParametreUser}"/>
+                <p:menuitem action="#{loginManagedBean.afficheSyslog()}" value="Log" rendered="#{loginManagedBean.ssmenuParametreUser}"/>
+                <p:menuitem action="#{loginManagedBean.afficheProfil()}" value="Profil" rendered="#{loginManagedBean.ssmenuParametreProfil}"/>        
+            </p:submenu>
+
+            <p:separator rendered="#{loginManagedBean.menuFerme}" /> 
+            <p:submenu label="FERMES" rendered="#{loginManagedBean.menuFerme}" >
+                <p:menuitem  value="Enregistrement" action="#{loginManagedBean.afficheCitesFerme()}" rendered="#{loginManagedBean.menuParametre}" />
+                <p:menuitem  value="Validation" action="#{loginManagedBean.afficheCitesFermeListe()}" rendered="#{loginManagedBean.menuParametre}" />
+            </p:submenu>
+
+            <p:separator rendered="#{loginManagedBean.menuPermis}" /> 
+            <p:submenu label="PERMIS" rendered="#{loginManagedBean.menuPermis}" >
+                <p:menuitem  value="Enregistrement" action="#{loginManagedBean.afficheCitesPermis()}" rendered="#{loginManagedBean.ssmenuPermisDem}" />
+                <p:menuitem  value="Document" action="#{loginManagedBean.afficheCitesPermisDocument()}" rendered="#{loginManagedBean.ssmenuPermisDem}" />
+                <p:menuitem  value="Validation" action="#{loginManagedBean.afficheCitesPermisValidation()}" rendered="#{loginManagedBean.ssmenuPermisVal}" />
+                <p:menuitem  value="Reprise" action="#{loginManagedBean.afficheCitesPermisReprise()}" rendered="#{loginManagedBean.ssmenuPermisReprise}" /> 
+            </p:submenu>
+
+            <p:separator rendered="#{loginManagedBean.menuCertificat}"  /> 
+            <p:submenu label="CERTIFICAT" rendered="#{loginManagedBean.menuCertificat}" >                
+                <p:submenu label="Nouveau" rendered="#{loginManagedBean.ssmenuCertifDem}">
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatEspeceAnimal()}" value="Certificat d'origine d'espece animale" /> 
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatObjetArt()}" value="Certificat d'origine d'espece végétale"/>
+                </p:submenu>
+                <p:submenu label="Document" rendered="#{loginManagedBean.ssmenuCertifVal}">
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatEspeceAnimalDocument()}" value="Certificat d'origine animale"/>
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatObjetArtDocument()}" value="Certificat d'origine végétale" /> 
+                </p:submenu> 
+                <p:submenu label="Validation" rendered="#{loginManagedBean.ssmenuCertifVal}">
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatEspeceAnimalValidation()}" value="Certificat d'origine animale"/>
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatObjetArtValidation()}" value="Certificat d'origine végétale" /> 
+                </p:submenu>                
+            </p:submenu>
+
+            <p:separator rendered="#{loginManagedBean.menuAutres}"  /> 
+            <p:submenu label="AUTRES" rendered="#{loginManagedBean.menuAutres}" >                
+                <p:submenu label="Nouveau" rendered="#{loginManagedBean.ssmenuAutresDem}">
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPrelevement()}" value="Permis de prélèvement"/> 
+                    <p:menuitem action="#{loginManagedBean.afficheCitesIntroduction()}" value="Introduction en provenance de la mer"/>
+                    <p:menuitem action="#{loginManagedBean.afficheCitesDetention()}" value="Détention à des fins personnel"/>
+                </p:submenu>
+                <p:submenu label="Validation" rendered="#{loginManagedBean.ssmenuAutresVal}">
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPrelevementListe()}" value="Permis de prélèvement"/> 
+                    <p:menuitem action="#{loginManagedBean.afficheCitesIntroductionListe()}" value="Introduction en provenance de la mer"/>
+                    <p:menuitem action="#{loginManagedBean.afficheCitesDetentionListe()}" value="Détention à des fins personnel"/>
+                </p:submenu>                
+            </p:submenu>
+
+            <p:separator rendered="#{loginManagedBean.menuEtats}"  /> 
+            <p:submenu label="ETATS" rendered="#{loginManagedBean.menuEtats}" >
+                <p:submenu label="Permis" rendered="#{loginManagedBean.ssmenuPermisImpr }">
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisEtatExport()}" value="Export" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisEtatImport()}" value="Import" />
+                    <p:menuitem action="#{loginManagedBean.afficheCitesPermisEtatReexport()}" value="Reexport" />
+                </p:submenu>
+                <p:submenu label="Certificat" rendered="#{loginManagedBean.ssmenuCertifImpr}">
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatEspeceAnimalImprListe()}" value="Liste: Détention d'espèces animal sauvage"/>
+                    <p:menuitem action="#{loginManagedBean.afficheCitesCertificatObjetArtImprListe()}" value="Liste: Objet artisanaux en bois"/> 
+                </p:submenu>
+            </p:submenu>
+
+
+            <p:separator  /> 
+
+
+        </ps:menu>
+    </h:form>
+
+</ui:composition> 
