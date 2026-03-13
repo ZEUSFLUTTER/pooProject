@@ -8,13 +8,12 @@ import java.util.Date;
 import java.util.List;
 import javax.ejb.Stateless;
 import javax.persistence.NoResultException;
-import javax.persistence.TypedQuery;
-
+import javax.persistence.Query;
 import com.ksoft.parametre.services.BilletServiceBeanLocal;
 
 /**
  * Implémentation EJB Stateless du service de gestion des billets.
- * <p>
+ *
  * Contient la logique métier de la relation "Acheter" du diagramme de classes,
  * ainsi que la vérification des QR codes à l'entrée des événements.
  *
@@ -34,15 +33,9 @@ public class BilletServiceBean
      */
     @Override
     public List<Billet> findBilletsDisponibles(Long evenementId) {
-        TypedQuery<Billet> query = em.createNamedQuery(
-                "Billet.findByEvenement", Billet.class);
+        Query query = em.createNamedQuery("Billet.findDisponibles");
         query.setParameter("evenementId", evenementId);
-
-        // Filtrage côté Java pour rester compatible avec BaseServiceBean
-        // (on pourrait aussi ajouter une NamedQuery dédiée sur l'entité)
-        return query.getResultList().stream()
-                .filter(b -> !b.isAchete())
-                .collect(java.util.stream.Collectors.toList());
+        return query.getResultList();
     }
 
     /**
@@ -50,17 +43,16 @@ public class BilletServiceBean
      */
     @Override
     public List<Billet> findBilletsByClient(Long clientId) {
-        TypedQuery<Billet> query = em.createNamedQuery(
-                "Billet.findByClient", Billet.class);
+        Query query = em.createNamedQuery("Billet.findByClient");
         query.setParameter("clientId", clientId);
         return query.getResultList();
     }
 
     /**
      * {@inheritDoc}
-     * <p>
-     * Implémentation de la relation "Acheter" du diagramme. La transaction est
-     * gérée par le conteneur GlassFish (CMT).
+     *
+     * Implémentation de la relation "Acheter" du diagramme.
+     * La transaction est gérée par le conteneur GlassFish (CMT).
      */
     @Override
     public Billet acheter(Long billetId, Long clientId) {
@@ -92,17 +84,16 @@ public class BilletServiceBean
 
     /**
      * {@inheritDoc}
-     * <p>
-     * Recherche par token unique. Retourne null si le token est invalide plutôt
-     * que de lever une exception, car c'est un cas normal (scan frauduleux).
+     *
+     * Recherche par token unique. Retourne null si le token est invalide
+     * plutôt que de lever une exception, car c'est un cas normal (scan frauduleux).
      */
     @Override
     public Billet verifierQrCode(String qrCodeToken) {
         try {
-            TypedQuery<Billet> query = em.createNamedQuery(
-                    "Billet.findByQrCode", Billet.class);
+            Query query = em.createNamedQuery("Billet.findByQrCode");
             query.setParameter("token", qrCodeToken);
-            return query.getSingleResult();
+            return (Billet) query.getSingleResult();
         } catch (NoResultException e) {
             // Token inconnu : billet frauduleux ou mal scanné
             return null;

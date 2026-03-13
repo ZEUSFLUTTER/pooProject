@@ -8,13 +8,12 @@ import com.ksoft.parametre.entities.Personne;
 
 import javax.ejb.Stateless;
 import javax.persistence.NoResultException;
-import javax.persistence.TypedQuery;
-
+import javax.persistence.Query;
 import com.ksoft.parametre.services.PersonneServiceBeanLocal;
 
 /**
  * Implémentation EJB Stateless du service de gestion des personnes.
- * <p>
+ *
  * Gère l'inscription des différents types d'utilisateurs de la plateforme
  * et les recherches communes (ex : par email pour l'authentification).
  *
@@ -31,19 +30,18 @@ public class PersonneServiceBean
 
     /**
      * {@inheritDoc}
-     * <p>
-     * Utilise une TypedQuery JPQL sur le champ email de Personne.
+     *
+     * Utilise une Query JPQL sur le champ email de Personne.
      * Retourne null plutôt que de lever une exception si l'email est introuvable,
      * car c'est un cas courant lors d'une tentative de connexion.
      */
     @Override
     public Personne findByEmail(String email) {
         try {
-            TypedQuery<Personne> query = em.createQuery(
-                    "SELECT p FROM Personne p WHERE p.email = :email",
-                    Personne.class);
+            Query query = em.createQuery(
+                    "SELECT p FROM Personne p WHERE p.email = :email");
             query.setParameter("email", email);
-            return query.getSingleResult();
+            return (Personne) query.getSingleResult();
         } catch (NoResultException e) {
             return null;
         }
@@ -51,7 +49,7 @@ public class PersonneServiceBean
 
     /**
      * {@inheritDoc}
-     * <p>
+     *
      * On persiste directement l'Organisateur (sous-type de Personne).
      * JPA gère l'insertion dans les deux tables : "personne" et "organisateur".
      */

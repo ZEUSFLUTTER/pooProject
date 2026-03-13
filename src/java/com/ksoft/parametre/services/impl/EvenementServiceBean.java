@@ -7,18 +7,18 @@ import com.ksoft.parametre.entities.Evenement;
 import java.util.List;
 import java.util.UUID;
 import javax.ejb.Stateless;
-import javax.persistence.TypedQuery;
-
+import javax.persistence.Query;
 import com.ksoft.parametre.services.EvenementServiceBeanLocal;
 
 /**
  * Implémentation EJB Stateless du service de gestion des événements.
- * <p>
+ *
  * Hérite de BaseServiceBean pour toutes les opérations CRUD génériques.
  * Implémente la logique métier spécifique aux événements.
  *
- * @author projet-glsi3
  * @Stateless : pas d'état conservé entre les appels, géré par le conteneur GlassFish.
+ *
+ * @author projet-glsi3
  */
 @Stateless
 public class EvenementServiceBean
@@ -31,35 +31,33 @@ public class EvenementServiceBean
 
     /**
      * {@inheritDoc}
-     * <p>
+     *
      * Utilise la NamedQuery "Evenement.findPublies" définie sur l'entité.
      */
     @Override
     public List<Evenement> findEvenementsPublies() {
-        TypedQuery<Evenement> query = em.createNamedQuery(
-                "Evenement.findPublies", Evenement.class);
+        Query query = em.createNamedQuery("Evenement.findPublies");
         return query.getResultList();
     }
 
     /**
      * {@inheritDoc}
-     * <p>
+     *
      * Utilise la NamedQuery "Evenement.findByOrganisateur" définie sur l'entité.
      */
     @Override
     public List<Evenement> findByOrganisateur(Long organisateurId) {
-        TypedQuery<Evenement> query = em.createNamedQuery(
-                "Evenement.findByOrganisateur", Evenement.class);
+        Query query = em.createNamedQuery("Evenement.findByOrganisateur");
         query.setParameter("organisateurId", organisateurId);
         return query.getResultList();
     }
 
     /**
      * {@inheritDoc}
-     * <p>
+     *
      * Génère autant de billets que la capacité déclarée sur l'événement.
      * Chaque billet reçoit un UUID comme token QR code.
-     * <p>
+     *
      * La transaction est gérée par le conteneur (CMT - Container Managed Transaction).
      * Si une erreur survient pendant la génération des billets, tout est annulé.
      */
