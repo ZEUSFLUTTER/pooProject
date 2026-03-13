@@ -1,15 +1,15 @@
-package services.impl;
+package com.ksoft.parametre.services.impl;
 
 import com.ksoft.servicegeneric.impl.BaseServiceBean;
-import entities.Billet;
-import entities.Evenement;
+import com.ksoft.parametre.entities.Billet;
+import com.ksoft.parametre.entities.Evenement;
 
 import java.util.List;
 import java.util.UUID;
 import javax.ejb.Stateless;
 import javax.persistence.TypedQuery;
 
-import services.EvenementServiceBeanLocal;
+import com.ksoft.parametre.services.EvenementServiceBeanLocal;
 
 /**
  * Implémentation EJB Stateless du service de gestion des événements.

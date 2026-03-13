@@ -1,10 +1,10 @@
-package services;
+package com.ksoft.parametre.services;
 
 import com.ksoft.servicegeneric.BaseServiceBeanLocal;
-import entities.Client;
-import entities.Gerant;
-import entities.Organisateur;
-import entities.Personne;
+import com.ksoft.parametre.entities.Client;
+import com.ksoft.parametre.entities.Gerant;
+import com.ksoft.parametre.entities.Organisateur;
+import com.ksoft.parametre.entities.Personne;
 
 import javax.ejb.Local;
 

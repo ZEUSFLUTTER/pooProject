@@ -1,7 +1,7 @@
-package services;
+package com.ksoft.parametre.services;
 
 import com.ksoft.servicegeneric.BaseServiceBeanLocal;
-import entities.Evenement;
+import com.ksoft.parametre.entities.Evenement;
 
 import java.util.List;
 import javax.ejb.Local;

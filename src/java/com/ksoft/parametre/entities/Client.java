@@ -1,4 +1,4 @@
-package entities;
+package com.ksoft.parametre.entities;
 
 import java.io.Serializable;
 import java.util.ArrayList;

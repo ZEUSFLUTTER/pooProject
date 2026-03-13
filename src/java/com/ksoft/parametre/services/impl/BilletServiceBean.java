@@ -1,8 +1,8 @@
-package services.impl;
+package com.ksoft.parametre.services.impl;
 
 import com.ksoft.servicegeneric.impl.BaseServiceBean;
-import entities.Billet;
-import entities.Client;
+import com.ksoft.parametre.entities.Billet;
+import com.ksoft.parametre.entities.Client;
 
 import java.util.Date;
 import java.util.List;
@@ -10,7 +10,7 @@ import javax.ejb.Stateless;
 import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
 
-import services.BilletServiceBeanLocal;
+import com.ksoft.parametre.services.BilletServiceBeanLocal;
 
 /**
  * Implémentation EJB Stateless du service de gestion des billets.
@@ -59,8 +59,8 @@ public class BilletServiceBean
     /**
      * {@inheritDoc}
      * <p>
-     * Implémentation de la relation "Acheter" du diagramme.
-     * La transaction est gérée par le conteneur GlassFish (CMT).
+     * Implémentation de la relation "Acheter" du diagramme. La transaction est
+     * gérée par le conteneur GlassFish (CMT).
      */
     @Override
     public Billet acheter(Long billetId, Long clientId) {
@@ -93,8 +93,8 @@ public class BilletServiceBean
     /**
      * {@inheritDoc}
      * <p>
-     * Recherche par token unique. Retourne null si le token est invalide
-     * plutôt que de lever une exception, car c'est un cas normal (scan frauduleux).
+     * Recherche par token unique. Retourne null si le token est invalide plutôt
+     * que de lever une exception, car c'est un cas normal (scan frauduleux).
      */
     @Override
     public Billet verifierQrCode(String qrCodeToken) {

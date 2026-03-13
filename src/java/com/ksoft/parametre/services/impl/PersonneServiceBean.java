@@ -1,16 +1,16 @@
-package services.impl;
+package com.ksoft.parametre.services.impl;
 
 import com.ksoft.servicegeneric.impl.BaseServiceBean;
-import entities.Client;
-import entities.Gerant;
-import entities.Organisateur;
-import entities.Personne;
+import com.ksoft.parametre.entities.Client;
+import com.ksoft.parametre.entities.Gerant;
+import com.ksoft.parametre.entities.Organisateur;
+import com.ksoft.parametre.entities.Personne;
 
 import javax.ejb.Stateless;
 import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
 
-import services.PersonneServiceBeanLocal;
+import com.ksoft.parametre.services.PersonneServiceBeanLocal;
 
 /**
  * Implémentation EJB Stateless du service de gestion des personnes.

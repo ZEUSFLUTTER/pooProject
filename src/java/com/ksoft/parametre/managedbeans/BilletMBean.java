@@ -1,8 +1,8 @@
-package managedbeans;
+package com.ksoft.parametre.managedbeans;
 
 import com.admin.managedbeans.MessageBean;
-import entities.Billet;
-import entities.Evenement;
+import com.ksoft.parametre.entities.Billet;
+import com.ksoft.parametre.entities.Evenement;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -11,8 +11,8 @@ import javax.ejb.EJB;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
 
-import services.BilletServiceBeanLocal;
-import services.EvenementServiceBeanLocal;
+import com.ksoft.parametre.services.BilletServiceBeanLocal;
+import com.ksoft.parametre.services.EvenementServiceBeanLocal;
 
 /**
  * Managed Bean JSF pour la gestion des billets.

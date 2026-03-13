@@ -1,7 +1,7 @@
-package managedbeans;
+package com.ksoft.parametre.managedbeans;
 
 import com.admin.managedbeans.MessageBean;
-import entities.Organisateur;
+import com.ksoft.parametre.entities.Organisateur;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -12,7 +12,7 @@ import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
 
 import org.omnifaces.util.Ajax;
-import services.PersonneServiceBeanLocal;
+import com.ksoft.parametre.services.PersonneServiceBeanLocal;
 
 /**
  * Managed Bean JSF pour la gestion des organisateurs.
