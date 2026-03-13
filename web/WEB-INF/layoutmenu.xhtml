@@ -13,36 +13,24 @@
                 <p:inputText placeholder="Search" styleClass="Fright"/>
             </f:facet>
 
-            <!-- ================================================================ -->
-            <!-- PARAMETRES : réservé au gérant                                   -->
-            <!-- rendered="#{loginMBean.gerant}" masque le menu aux autres rôles  -->
-            <!-- ================================================================ -->
-            <p:separator rendered="#{loginMBean.gerant}"/>
+            <p:separator rendered="#{loginMBean.gerant}" />
             <p:submenu label="PARAMETRES" rendered="#{loginMBean.gerant}">
-
                 <p:menuitem value="Organisateurs"
                             icon="fa fa-users"
-                            url="/admin/organisateur.xhtml"/>
-
+                            url="/poo_glsi3_b/admin/organisateur.xhtml" />
                 <p:menuitem value="Clients"
                             icon="fa fa-user"
-                            url="/admin/client.xhtml"/>
-
+                            url="/poo_glsi3_b/admin/client.xhtml" />
             </p:submenu>
 
-            <!-- ================================================================ -->
-            <!-- EVENEMENTS : visible par tous les utilisateurs connectés          -->
-            <!-- ================================================================ -->
-            <p:separator/>
+            <p:separator />
             <p:submenu label="EVENEMENTS">
-
                 <p:menuitem value="Gestion des evenements"
                             icon="fa fa-calendar"
-                            url="/admin/evenement.xhtml"/>
-
+                            url="/poo_glsi3_b/admin/evenement.xhtml" />
             </p:submenu>
 
-            <p:separator/>
+            <p:separator />
 
         </ps:menu>
     </h:form>
