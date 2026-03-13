@@ -73,7 +73,9 @@ INSERT INTO client (id)
 VALUES
     (3);
 
-
+UPDATE personne SET DTYPE = 'Gerant' WHERE id = 1;
+UPDATE personne SET DTYPE = 'Organisateur' WHERE id = 2;
+UPDATE personne SET DTYPE = 'Client' WHERE id = 3;
 -- =============================================================================
 -- VERIFICATION : affiche les données insérées
 -- =============================================================================
