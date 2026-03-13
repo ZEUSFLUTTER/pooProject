@@ -1,9 +1,9 @@
-package managedbeans;
+package com.ksoft.parametre.managedbeans;
 
 import com.admin.managedbeans.MessageBean;
 import com.ksoft.utils.MarketUtils;
-import entities.Gerant;
-import entities.Personne;
+import com.ksoft.parametre.entities.Gerant;
+import com.ksoft.parametre.entities.Personne;
 import java.io.IOException;
 import java.io.Serializable;
 import javax.ejb.EJB;
@@ -11,7 +11,7 @@ import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
 import javax.faces.context.ExternalContext;
 import javax.faces.context.FacesContext;
-import services.PersonneServiceBeanLocal;
+import com.ksoft.parametre.services.PersonneServiceBeanLocal;
 
 /**
  * Managed Bean de gestion de la session utilisateur.
