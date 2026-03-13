@@ -1,11 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<persistence version="2.1" xmlns="http://xmlns.jcp.org/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd">
-  <persistence-unit name="pooaPU" transaction-type="JTA">
-    <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
-    <jta-data-source>jdnipooa3306</jta-data-source>
-    <exclude-unlisted-classes>false</exclude-unlisted-classes>
-    <properties>
-      <property name="javax.persistence.schema-generation.database.action" value="create"/>
-    </properties>
-  </persistence-unit>
+<persistence version="2.1"
+             xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence
+                                 http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd">
+
+    <persistence-unit name="pooaPU" transaction-type="JTA">
+
+        <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
+
+        <!--
+            Source de données JNDI configurée dans GlassFish
+            via le fichier setup/glassfish-resources.xml.
+        -->
+        <jta-data-source>jdnipooa3306</jta-data-source>
+
+        <!--
+            Déclaration explicite des entités du domaine événementiel.
+            On liste les classes une par une pour avoir le contrôle total
+            sur ce qui est mappé (plutôt que exclude-unlisted-classes=false).
+        -->
+        <class>entities.Personne</class>
+        <class>entities.Organisateur</class>
+        <class>entities.Client</class>
+        <class>entities.Gerant</class>
+        <class>entities.Evenement</class>
+        <class>entities.Billet</class>
+
+        <!--
+            On exclut les classes non listées pour éviter que JPA
+            ne tente de mapper les anciennes entités Departement/Direction
+            si leurs fichiers .class traînent encore dans le classpath.
+        -->
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+        <properties>
+            <!--
+                "create" : JPA crée les tables si elles n'existent pas.
+                En production, passer à "none" pour ne pas risquer de
+                recréer les tables et perdre les données.
+            -->
+            <property name="javax.persistence.schema-generation.database.action"
+                      value="create"/>
+
+            <!--
+                Active les logs SQL d'EclipseLink en développement.
+                Très utile pour voir les requêtes générées et déboguer.
+                Commenter ou mettre à false en production.
+            -->
+            <property name="eclipselink.logging.level.sql" value="FINE"/>
+            <property name="eclipselink.logging.parameters" value="true"/>
+        </properties>
+
+    </persistence-unit>
+
 </persistence>
