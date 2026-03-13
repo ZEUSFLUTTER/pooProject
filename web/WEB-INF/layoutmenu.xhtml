@@ -13,24 +13,24 @@
                 <p:inputText placeholder="Search" styleClass="Fright"/>
             </f:facet>
 
-            <p:separator rendered="#{loginMBean.gerant}" />
+            <p:separator rendered="#{loginMBean.gerant}"/>
             <p:submenu label="PARAMETRES" rendered="#{loginMBean.gerant}">
                 <p:menuitem value="Organisateurs"
                             icon="fa fa-users"
-                            url="/poo_glsi3_b/admin/organisateur.xhtml" />
+                            url="/admin/organisateur.xhtml"/>
                 <p:menuitem value="Clients"
                             icon="fa fa-user"
-                            url="/poo_glsi3_b/admin/client.xhtml" />
+                            url="/admin/client.xhtml"/>
             </p:submenu>
 
-            <p:separator />
+            <p:separator/>
             <p:submenu label="EVENEMENTS">
                 <p:menuitem value="Gestion des evenements"
                             icon="fa fa-calendar"
-                            url="/poo_glsi3_b/admin/evenement.xhtml" />
+                            url="/admin/evenement.xhtml"/>
             </p:submenu>
 
-            <p:separator />
+            <p:separator/>
 
         </ps:menu>
     </h:form>

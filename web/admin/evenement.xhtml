@@ -56,7 +56,6 @@
                         <h:outputLabel value="Date de l'evenement *"/>
                         <p:calendar value="#{evenementMBean.formEvenement.dateEvenement}"
                                     pattern="dd/MM/yyyy HH:mm"
-                                    timeOnly="true"
                                     required="true"
                                     requiredMessage="La date est obligatoire."
                                     styleClass="inputMoyen"/>
@@ -120,18 +119,11 @@
                     <p:dataTable id="tableEvenement"
                                  value="#{evenementMBean.listeEvenements}"
                                  var="ev"
-                                 selectionMode="single"
-                                 selection="#{evenementMBean.selectedEvenement}"
-                                 rowKey="#{ev.id}"
                                  paginator="true"
                                  rows="10"
                                  paginatorPosition="bottom"
                                  emptyMessage="Aucun evenement enregistre."
                                  styleClass="Wid100">
-
-                        <p:ajax event="rowSelect"
-                                listener="#{evenementMBean.onRowSelect()}"
-                                update="formEvenement"/>
 
                         <p:column headerText="Titre">
                             <h:outputText value="#{ev.titre}"/>
@@ -169,7 +161,14 @@
                         </p:column>
 
                         <p:column headerText="Actions" style="text-align:center; width:150px;">
-                            <!-- Publier : visible uniquement si pas encore publié -->
+                            <p:commandButton icon="fa fa-pencil"
+                                             title="Modifier"
+                                             rendered="#{!ev.publie}"
+                                             update="formEvenement"
+                                             styleClass="GreenButton">
+                                <f:setPropertyActionListener value="#{ev}"
+                                                             target="#{evenementMBean.formEvenement}"/>
+                            </p:commandButton>
                             <p:commandButton icon="fa fa-send"
                                              title="Publier et generer les billets"
                                              rendered="#{!ev.publie}"
@@ -180,8 +179,6 @@
                                 <f:setPropertyActionListener value="#{ev}"
                                                              target="#{evenementMBean.selectedEvenement}"/>
                             </p:commandButton>
-
-                            <!-- Supprimer : visible uniquement si pas encore publié -->
                             <p:commandButton icon="fa fa-trash"
                                              title="Supprimer"
                                              rendered="#{!ev.publie}"
