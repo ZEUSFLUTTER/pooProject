@@ -118,13 +118,11 @@ public class ClientMBean implements Serializable {
 
     // --- Getters & Setters ---
 
+    /**
+     * Utilise findAllClients() — requête directe sur la table client.
+     */
     public List<Client> getListeClients() {
-        listeClients.clear();
-        personneService.selectionnerTout().forEach(p -> {
-            if (p instanceof Client) {
-                listeClients.add((Client) p);
-            }
-        });
+        listeClients = personneService.findAllClients();
         return listeClients;
     }
 

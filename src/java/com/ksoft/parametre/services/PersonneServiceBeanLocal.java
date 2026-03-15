@@ -6,13 +6,11 @@ import com.ksoft.parametre.entities.Gerant;
 import com.ksoft.parametre.entities.Organisateur;
 import com.ksoft.parametre.entities.Personne;
 
+import java.util.List;
 import javax.ejb.Local;
 
 /**
  * Interface locale du service de gestion des personnes.
- * <p>
- * Couvre les opérations communes + les recherches spécifiques
- * par sous-type (Organisateur, Client, Gerant).
  *
  * @author projet-glsi3
  */
@@ -29,10 +27,17 @@ public interface PersonneServiceBeanLocal extends BaseServiceBeanLocal<Personne,
     Personne findByEmail(String email);
 
     /**
-     * Crée et persiste un nouveau compte Organisateur.
-     *
-     * @param organisateur l'organisateur à enregistrer
+     * Retourne uniquement les organisateurs.
+     * Requête directe sur la table organisateur — plus fiable que filtrer
+     * selectionnerTout() avec instanceof.
      */
+    List<Organisateur> findAllOrganisateurs();
+
+    /**
+     * Retourne uniquement les clients.
+     */
+    List<Client> findAllClients();
+
     void inscrireOrganisateur(Organisateur organisateur);
 
     /**

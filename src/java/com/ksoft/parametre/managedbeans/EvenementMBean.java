@@ -48,13 +48,12 @@ public class EvenementMBean implements Serializable {
         chargerOrganisateurs();
     }
 
+    /**
+     * Requête directe sur Organisateur via findAllOrganisateurs().
+     * Évite les problèmes de cast instanceof avec la stratégie JOINED.
+     */
     private void chargerOrganisateurs() {
-        listeOrganisateurs.clear();
-        personneService.selectionnerTout().forEach(p -> {
-            if (p instanceof Organisateur) {
-                listeOrganisateurs.add((Organisateur) p);
-            }
-        });
+        listeOrganisateurs = personneService.findAllOrganisateurs();
     }
 
     /**
@@ -137,7 +136,7 @@ public class EvenementMBean implements Serializable {
             while (cause.getCause() != null) {
                 cause = cause.getCause();
             }
-            messageBean.addErrorMessage("Erreur lors de la publication : " + cause.getMessage());
+            messageBean.addErrorMessage("Erreur : " + cause.getMessage());
         }
     }
 
@@ -148,31 +147,31 @@ public class EvenementMBean implements Serializable {
         return listeEvenements;
     }
 
-    public void setListeEvenements(List<Evenement> listeEvenements) {
-        this.listeEvenements = listeEvenements;
+    public void setListeEvenements(List<Evenement> l) {
+        this.listeEvenements = l;
     }
 
     public Evenement getFormEvenement() {
         return formEvenement;
     }
 
-    public void setFormEvenement(Evenement formEvenement) {
-        this.formEvenement = formEvenement;
+    public void setFormEvenement(Evenement e) {
+        this.formEvenement = e;
     }
 
     public Evenement getSelectedEvenement() {
         return selectedEvenement;
     }
 
-    public void setSelectedEvenement(Evenement selectedEvenement) {
-        this.selectedEvenement = selectedEvenement;
+    public void setSelectedEvenement(Evenement e) {
+        this.selectedEvenement = e;
     }
 
     public List<Organisateur> getListeOrganisateurs() {
         return listeOrganisateurs;
     }
 
-    public void setListeOrganisateurs(List<Organisateur> listeOrganisateurs) {
-        this.listeOrganisateurs = listeOrganisateurs;
+    public void setListeOrganisateurs(List<Organisateur> l) {
+        this.listeOrganisateurs = l;
     }
 }

@@ -125,13 +125,12 @@ public class OrganisateurMBean implements Serializable {
 
     // --- Getters & Setters ---
 
+    /**
+     * Utilise findAllOrganisateurs() — requête directe sur la table organisateur.
+     * Plus fiable que filtrer selectionnerTout() avec instanceof.
+     */
     public List<Organisateur> getListeOrganisateurs() {
-        listeOrganisateurs.clear();
-        personneService.selectionnerTout().forEach(p -> {
-            if (p instanceof Organisateur) {
-                listeOrganisateurs.add((Organisateur) p);
-            }
-        });
+        listeOrganisateurs = personneService.findAllOrganisateurs();
         return listeOrganisateurs;
     }
 

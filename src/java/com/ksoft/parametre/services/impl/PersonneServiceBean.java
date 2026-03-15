@@ -6,14 +6,16 @@ import com.ksoft.parametre.entities.Gerant;
 import com.ksoft.parametre.entities.Organisateur;
 import com.ksoft.parametre.entities.Personne;
 
+import java.util.List;
 import javax.ejb.Stateless;
 import javax.persistence.NoResultException;
 import javax.persistence.Query;
+
 import com.ksoft.parametre.services.PersonneServiceBeanLocal;
 
 /**
  * Implémentation EJB Stateless du service de gestion des personnes.
- *
+ * <p>
  * Gère l'inscription des différents types d'utilisateurs de la plateforme
  * et les recherches communes (ex : par email pour l'authentification).
  *
@@ -30,7 +32,7 @@ public class PersonneServiceBean
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * Utilise une Query JPQL sur le champ email de Personne.
      * Retourne null plutôt que de lever une exception si l'email est introuvable,
      * car c'est un cas courant lors d'une tentative de connexion.
@@ -48,11 +50,24 @@ public class PersonneServiceBean
     }
 
     /**
-     * {@inheritDoc}
-     *
-     * On persiste directement l'Organisateur (sous-type de Personne).
-     * JPA gère l'insertion dans les deux tables : "personne" et "organisateur".
+     * Requête directe sur Organisateur — évite les problèmes de cast
+     * avec la stratégie JOINED quand on passe par Personne.
      */
+    @Override
+    public List<Organisateur> findAllOrganisateurs() {
+        Query query = em.createQuery("SELECT o FROM Organisateur o");
+        return query.getResultList();
+    }
+
+    /**
+     * Requête directe sur Client.
+     */
+    @Override
+    public List<Client> findAllClients() {
+        Query query = em.createQuery("SELECT c FROM Client c");
+        return query.getResultList();
+    }
+
     @Override
     public void inscrireOrganisateur(Organisateur organisateur) {
         em.persist(organisateur);
