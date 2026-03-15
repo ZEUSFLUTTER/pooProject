@@ -17,6 +17,10 @@ import com.ksoft.parametre.services.PersonneServiceBeanLocal;
 
 /**
  * Managed Bean JSF pour la gestion des organisateurs.
+ * <p>
+ * ViewScoped : le bean est conservé tant que l'utilisateur reste sur la même
+ * vue (même page sans navigation). Détruit au premier faces-redirect ou
+ * changement de page.
  *
  * @author projet-glsi3
  */
@@ -31,10 +35,18 @@ public class OrganisateurMBean implements Serializable {
 
     private Organisateur formOrganisateur;
     private Organisateur selectedOrganisateur;
+
+    /**
+     * Liste chargée une seule fois dans @PostConstruct puis rafraîchie
+     * explicitement après chaque opération (enregistrer, supprimer).
+     * Ne jamais faire d'appel service dans un getter JSF : cela provoque
+     * des requêtes en boucle pendant le rendu du composant.
+     */
     private List<Organisateur> listeOrganisateurs = new ArrayList<>();
 
     /**
      * Mot de passe en clair saisi dans le formulaire.
+     * Jamais stocké dans l'entité directement — hashé avant persistance.
      */
     private String motDePasse;
 
@@ -43,12 +55,27 @@ public class OrganisateurMBean implements Serializable {
         selectedOrganisateur = new Organisateur();
     }
 
+    /**
+     * Chargement initial de la liste au moment de la création du bean.
+     * Appelé automatiquement par JSF après injection des EJB.
+     */
     @PostConstruct
     public void init() {
+        chargerListe();
+    }
+
+    /**
+     * Recharge la liste des organisateurs depuis la base.
+     * Appelé après chaque opération CUD pour maintenir la cohérence de l'affichage.
+     */
+    private void chargerListe() {
+        listeOrganisateurs = personneService.findAllOrganisateurs();
     }
 
     /**
      * Charge selectedOrganisateur dans formOrganisateur pour modification.
+     * Appelé via actionListener après que f:setPropertyActionListener
+     * a rempli selectedOrganisateur.
      */
     public void onRowSelect() {
         if (selectedOrganisateur != null && selectedOrganisateur.getId() != null) {
@@ -56,6 +83,9 @@ public class OrganisateurMBean implements Serializable {
         }
     }
 
+    /**
+     * Réinitialise le formulaire pour une création.
+     */
     public void nouveau() {
         formOrganisateur = new Organisateur();
         selectedOrganisateur = new Organisateur();
@@ -64,35 +94,37 @@ public class OrganisateurMBean implements Serializable {
 
     /**
      * Crée ou met à jour un organisateur.
-     * Hash le mot de passe avant de persister.
+     * Hash le mot de passe avant persistance via SHA-256 (MarketUtils.codeCrypter).
+     * Recharge la liste après succès pour refléter les changements dans le tableau.
      */
     public void enregistrer() {
         MessageBean messageBean = new MessageBean();
         try {
             if (formOrganisateur.getId() != null) {
-                // Modification : met à jour le mot de passe seulement si saisi
+                // Modification : met à jour le mot de passe seulement si un nouveau est saisi
                 if (motDePasse != null && !motDePasse.trim().isEmpty()) {
                     formOrganisateur.setPasswordHash(MarketUtils.codeCrypter(motDePasse));
                 }
                 personneService.modifier(formOrganisateur);
                 messageBean.addMessageSucces("Organisateur modifie avec succes.");
             } else {
-                // Création : vérification doublon email
+                // Création : vérification doublon email avant persistance
                 if (personneService.findByEmail(formOrganisateur.getEmail()) != null) {
                     messageBean.addMessageWarn(
                             "Un compte existe deja avec l'email : " + formOrganisateur.getEmail());
                     return;
                 }
-                // Hash du mot de passe
                 if (motDePasse != null && !motDePasse.trim().isEmpty()) {
                     formOrganisateur.setPasswordHash(MarketUtils.codeCrypter(motDePasse));
                 }
                 personneService.inscrireOrganisateur(formOrganisateur);
                 messageBean.addMessageSucces("Organisateur cree avec succes.");
             }
+            // Réinitialisation du formulaire et rechargement de la liste
             formOrganisateur = new Organisateur();
             selectedOrganisateur = new Organisateur();
             motDePasse = null;
+            chargerListe();
         } catch (Exception e) {
             Throwable cause = e;
             while (cause.getCause() != null) {
@@ -102,10 +134,17 @@ public class OrganisateurMBean implements Serializable {
         }
     }
 
+    /**
+     * Affiche la dialog de confirmation de suppression via PrimeFaces widget.
+     */
     public void confirmSupprimer() {
         Ajax.oncomplete("PF('confirmSupprimerOrganisateur').show()");
     }
 
+    /**
+     * Supprime l'organisateur sélectionné après confirmation.
+     * Recharge la liste si la suppression réussit.
+     */
     public void supprimer() {
         MessageBean messageBean = new MessageBean();
         if (selectedOrganisateur == null || selectedOrganisateur.getId() == null) {
@@ -117,6 +156,7 @@ public class OrganisateurMBean implements Serializable {
             messageBean.addMessageSucces("Organisateur supprime avec succes.");
             formOrganisateur = new Organisateur();
             selectedOrganisateur = new Organisateur();
+            chargerListe();
         } catch (Exception e) {
             messageBean.addErrorMessage(
                     "Impossible de supprimer. Il possede peut-etre des evenements.");
@@ -126,11 +166,11 @@ public class OrganisateurMBean implements Serializable {
     // --- Getters & Setters ---
 
     /**
-     * Utilise findAllOrganisateurs() — requête directe sur la table organisateur.
-     * Plus fiable que filtrer selectionnerTout() avec instanceof.
+     * Retourne la liste déjà chargée en mémoire.
+     * Ne fait PAS d'appel service — la liste est chargée dans @PostConstruct
+     * et rechargée explicitement après chaque CUD.
      */
     public List<Organisateur> getListeOrganisateurs() {
-        listeOrganisateurs = personneService.findAllOrganisateurs();
         return listeOrganisateurs;
     }
 
