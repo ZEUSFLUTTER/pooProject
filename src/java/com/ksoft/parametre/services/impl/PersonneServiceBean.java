@@ -41,11 +41,13 @@ public class PersonneServiceBean
     }
 
     /**
-     * Récupère les organisateurs via une requête SQL native.
+     * Récupère les organisateurs via SQL natif.
      * <p>
-     * On passe par SQL natif pour contourner tout problème de proxy
-     * EclipseLink avec les stratégies d'héritage. Les données sont
-     * mappées manuellement dans des objets Organisateur.
+     * Les colonnes sont sélectionnées dans un ordre fixe et explicite
+     * pour garantir un mapping correct indépendamment de l'ordre physique
+     * des colonnes dans la table MySQL.
+     * <p>
+     * Ordre : id[0], firstname[1], lastname[2], email[3], telephone[4], password_hash[5]
      */
     @Override
     public List<Organisateur> findAllOrganisateurs() {
@@ -53,7 +55,7 @@ public class PersonneServiceBean
         try {
             Query query = em.createNativeQuery(
                     "SELECT id, firstname, lastname, email, telephone, password_hash " +
-                            "FROM personne WHERE DTYPE = 'Organisateur'");
+                            "FROM personne WHERE DTYPE = 'Organisateur' ORDER BY id");
 
             List<Object[]> rows = query.getResultList();
             for (Object[] row : rows) {
@@ -73,8 +75,8 @@ public class PersonneServiceBean
     }
 
     /**
-     * Récupère les clients via une requête SQL native.
-     * Même approche que findAllOrganisateurs.
+     * Récupère les clients via SQL natif.
+     * Même ordre de colonnes que findAllOrganisateurs.
      */
     @Override
     public List<Client> findAllClients() {
@@ -82,7 +84,7 @@ public class PersonneServiceBean
         try {
             Query query = em.createNativeQuery(
                     "SELECT id, firstname, lastname, email, telephone, password_hash " +
-                            "FROM personne WHERE DTYPE = 'Client'");
+                            "FROM personne WHERE DTYPE = 'Client' ORDER BY id");
 
             List<Object[]> rows = query.getResultList();
             for (Object[] row : rows) {
