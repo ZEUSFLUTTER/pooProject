@@ -15,9 +15,8 @@ import javax.validation.constraints.Size;
 /**
  * Classe de base représentant une personne dans le système.
  * <p>
- * Utilise la stratégie d'héritage JOINED : chaque sous-classe (Organisateur,
- * Client, Gerant) aura sa propre table liée à cette table via la clé primaire.
- * C'est la stratégie la plus propre pour ce type de hiérarchie.
+ * Utilise la stratégie d'héritage JOINED : chaque sous-classe aura sa propre
+ * table liée à cette table via la clé primaire.
  *
  * @author projet-glsi3
  */
@@ -53,36 +52,27 @@ public class Personne implements Serializable {
     private String telephone;
 
     /**
-     * Constructeur par défaut requis par JPA.
+     * Mot de passe hashé en SHA-256 via MarketUtils.codeCrypter().
+     * Placé sur Personne pour que tous les types (Organisateur, Client, Gerant)
+     * puissent se connecter à la plateforme.
      */
+    @Size(max = 255)
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
+
     public Personne() {
     }
 
-    /**
-     * Constructeur avec les champs obligatoires.
-     *
-     * @param firstname prénom de la personne
-     * @param lastname  nom de la personne
-     * @param email     adresse email (unique dans le système)
-     */
     public Personne(String firstname, String lastname, String email) {
         this.firstname = firstname;
         this.lastname = lastname;
         this.email = email;
     }
 
-    /*
-     * Equals et hashCode basés sur l'id (identité JPA).
-     */
-
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
         Personne other = (Personne) obj;
         return this.id != null && this.id.equals(other.id);
     }
@@ -137,5 +127,13 @@ public class Personne implements Serializable {
 
     public void setTelephone(String telephone) {
         this.telephone = telephone;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 }

@@ -29,6 +29,7 @@
                                          icon="fa fa-plus"
                                          actionListener="#{evenementMBean.nouveau()}"
                                          update="formEvenement"
+                                         process="@this"
                                          styleClass="GreenButton"/>
                     </div>
                     <div class="ClearFix"></div>
@@ -74,15 +75,15 @@
 
                         <h:outputLabel value="Organisateur *"/>
                         <p:selectOneMenu value="#{evenementMBean.formEvenement.organisateur}"
+                                         converter="organisateurConverter"
                                          styleClass="inputMoyen"
                                          required="true"
                                          requiredMessage="L'organisateur est obligatoire.">
-                            <f:selectItem itemLabel="-- Choisir --" itemValue=""/>
+                            <f:selectItem itemLabel="-- Choisir --" itemValue="#{null}" noSelectionOption="true"/>
                             <f:selectItems value="#{evenementMBean.listeOrganisateurs}"
                                            var="org"
                                            itemLabel="#{org.firstname} #{org.lastname}"
                                            itemValue="#{org}"/>
-                            <p:ajax update="@form"/>
                         </p:selectOneMenu>
 
                         <h:outputLabel value="Description"/>
@@ -164,16 +165,19 @@
                             <p:commandButton icon="fa fa-pencil"
                                              title="Modifier"
                                              rendered="#{!ev.publie}"
+                                             actionListener="#{evenementMBean.onRowSelect()}"
                                              update="formEvenement"
+                                             process="@this"
                                              styleClass="GreenButton">
                                 <f:setPropertyActionListener value="#{ev}"
-                                                             target="#{evenementMBean.formEvenement}"/>
+                                                             target="#{evenementMBean.selectedEvenement}"/>
                             </p:commandButton>
                             <p:commandButton icon="fa fa-send"
                                              title="Publier et generer les billets"
                                              rendered="#{!ev.publie}"
                                              actionListener="#{evenementMBean.publier()}"
                                              update="formEvenement"
+                                             process="@this"
                                              styleClass="GreenButton"
                                              onclick="if(!confirm('Publier cet evenement et generer les billets ?')) return false;">
                                 <f:setPropertyActionListener value="#{ev}"
@@ -184,6 +188,7 @@
                                              rendered="#{!ev.publie}"
                                              actionListener="#{evenementMBean.confirmSupprimer()}"
                                              update="formEvenement"
+                                             process="@this"
                                              styleClass="RedButton">
                                 <f:setPropertyActionListener value="#{ev}"
                                                              target="#{evenementMBean.selectedEvenement}"/>
@@ -217,5 +222,4 @@
     </ui:define>
 
 </ui:composition>
-
 </html>

@@ -2,6 +2,7 @@ package com.ksoft.parametre.managedbeans;
 
 import com.admin.managedbeans.MessageBean;
 import com.ksoft.parametre.entities.Client;
+import com.ksoft.utils.MarketUtils;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -16,10 +17,6 @@ import com.ksoft.parametre.services.PersonneServiceBeanLocal;
 
 /**
  * Managed Bean JSF pour la gestion des clients.
- * <p>
- * Accessible depuis le back-office du gérant.
- * Un client est une personne inscrite sur la plateforme
- * qui peut acheter des billets pour des événements.
  *
  * @author projet-glsi3
  */
@@ -36,6 +33,11 @@ public class ClientMBean implements Serializable {
     private Client selectedClient;
     private List<Client> listeClients = new ArrayList<>();
 
+    /**
+     * Mot de passe en clair saisi dans le formulaire.
+     */
+    private String motDePasse;
+
     public ClientMBean() {
         formClient = new Client();
         selectedClient = new Client();
@@ -43,9 +45,11 @@ public class ClientMBean implements Serializable {
 
     @PostConstruct
     public void init() {
-        // La liste est chargée via le getter à chaque rendu.
     }
 
+    /**
+     * Charge selectedClient dans formClient pour modification.
+     */
     public void onRowSelect() {
         if (selectedClient != null && selectedClient.getId() != null) {
             formClient = selectedClient;
@@ -55,35 +59,39 @@ public class ClientMBean implements Serializable {
     public void nouveau() {
         formClient = new Client();
         selectedClient = new Client();
+        motDePasse = null;
     }
 
-    /**
-     * Crée ou met à jour un client.
-     * Vérifie l'unicité de l'email avant toute création.
-     */
     public void enregistrer() {
         MessageBean messageBean = new MessageBean();
-
         try {
             if (formClient.getId() != null) {
+                if (motDePasse != null && !motDePasse.trim().isEmpty()) {
+                    formClient.setPasswordHash(MarketUtils.codeCrypter(motDePasse));
+                }
                 personneService.modifier(formClient);
-                messageBean.addMessageSucces("Client modifié avec succès.");
+                messageBean.addMessageSucces("Client modifie avec succes.");
             } else {
                 if (personneService.findByEmail(formClient.getEmail()) != null) {
                     messageBean.addMessageWarn(
-                            "Un compte existe déjà avec l'email : "
-                                    + formClient.getEmail());
+                            "Un compte existe deja avec l'email : " + formClient.getEmail());
                     return;
                 }
+                if (motDePasse != null && !motDePasse.trim().isEmpty()) {
+                    formClient.setPasswordHash(MarketUtils.codeCrypter(motDePasse));
+                }
                 personneService.inscrireClient(formClient);
-                messageBean.addMessageSucces("Client créé avec succès.");
+                messageBean.addMessageSucces("Client cree avec succes.");
             }
-
             formClient = new Client();
             selectedClient = new Client();
-
+            motDePasse = null;
         } catch (Exception e) {
-            messageBean.addErrorMessage("Erreur : " + e.getMessage());
+            Throwable cause = e;
+            while (cause.getCause() != null) {
+                cause = cause.getCause();
+            }
+            messageBean.addErrorMessage("Erreur : " + cause.getMessage());
         }
     }
 
@@ -93,21 +101,18 @@ public class ClientMBean implements Serializable {
 
     public void supprimer() {
         MessageBean messageBean = new MessageBean();
-
         if (selectedClient == null || selectedClient.getId() == null) {
-            messageBean.addMessageWarn("Aucun client sélectionné.");
+            messageBean.addMessageWarn("Aucun client selectionne.");
             return;
         }
-
         try {
             personneService.supprimer(selectedClient.getId());
-            messageBean.addMessageSucces("Client supprimé avec succès.");
+            messageBean.addMessageSucces("Client supprime avec succes.");
             formClient = new Client();
             selectedClient = new Client();
         } catch (Exception e) {
             messageBean.addErrorMessage(
-                    "Impossible de supprimer ce client. "
-                            + "Il possède peut-être des billets associés.");
+                    "Impossible de supprimer. Il possede peut-etre des billets.");
         }
     }
 
@@ -123,23 +128,31 @@ public class ClientMBean implements Serializable {
         return listeClients;
     }
 
-    public void setListeClients(List<Client> listeClients) {
-        this.listeClients = listeClients;
+    public void setListeClients(List<Client> l) {
+        this.listeClients = l;
     }
 
     public Client getFormClient() {
         return formClient;
     }
 
-    public void setFormClient(Client formClient) {
-        this.formClient = formClient;
+    public void setFormClient(Client c) {
+        this.formClient = c;
     }
 
     public Client getSelectedClient() {
         return selectedClient;
     }
 
-    public void setSelectedClient(Client selectedClient) {
-        this.selectedClient = selectedClient;
+    public void setSelectedClient(Client c) {
+        this.selectedClient = c;
+    }
+
+    public String getMotDePasse() {
+        return motDePasse;
+    }
+
+    public void setMotDePasse(String motDePasse) {
+        this.motDePasse = motDePasse;
     }
 }

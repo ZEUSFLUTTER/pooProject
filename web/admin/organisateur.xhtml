@@ -29,6 +29,7 @@
                                          icon="fa fa-plus"
                                          actionListener="#{organisateurMBean.nouveau()}"
                                          update="formOrganisateur"
+                                         process="@this"
                                          styleClass="GreenButton"/>
                     </div>
                     <div class="ClearFix"></div>
@@ -64,6 +65,11 @@
                         <h:outputLabel value="Telephone"/>
                         <p:inputText value="#{organisateurMBean.formOrganisateur.telephone}"
                                      styleClass="inputMoyen"/>
+
+                        <h:outputLabel value="Mot de passe"/>
+                        <p:password value="#{organisateurMBean.motDePasse}"
+                                    feedback="false"
+                                    styleClass="inputMoyen"/>
 
                     </h:panelGrid>
 
@@ -118,15 +124,18 @@
                         <p:column headerText="Actions" style="text-align:center; width:100px;">
                             <p:commandButton icon="fa fa-pencil"
                                              title="Modifier"
+                                             actionListener="#{organisateurMBean.onRowSelect()}"
                                              update="formOrganisateur"
+                                             process="@this"
                                              styleClass="GreenButton">
                                 <f:setPropertyActionListener value="#{org}"
-                                                             target="#{organisateurMBean.formOrganisateur}"/>
+                                                             target="#{organisateurMBean.selectedOrganisateur}"/>
                             </p:commandButton>
                             <p:commandButton icon="fa fa-trash"
                                              title="Supprimer"
                                              actionListener="#{organisateurMBean.confirmSupprimer()}"
                                              update="formOrganisateur"
+                                             process="@this"
                                              styleClass="RedButton">
                                 <f:setPropertyActionListener value="#{org}"
                                                              target="#{organisateurMBean.selectedOrganisateur}"/>
@@ -160,5 +169,4 @@
     </ui:define>
 
 </ui:composition>
-
 </html>

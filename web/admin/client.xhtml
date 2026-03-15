@@ -29,6 +29,7 @@
                                          icon="fa fa-plus"
                                          actionListener="#{clientMBean.nouveau()}"
                                          update="formClient"
+                                         process="@this"
                                          styleClass="GreenButton"/>
                     </div>
                     <div class="ClearFix"></div>
@@ -64,6 +65,11 @@
                         <h:outputLabel value="Telephone"/>
                         <p:inputText value="#{clientMBean.formClient.telephone}"
                                      styleClass="inputMoyen"/>
+
+                        <h:outputLabel value="Mot de passe"/>
+                        <p:password value="#{clientMBean.motDePasse}"
+                                    feedback="false"
+                                    styleClass="inputMoyen"/>
 
                     </h:panelGrid>
 
@@ -118,15 +124,18 @@
                         <p:column headerText="Actions" style="text-align:center; width:100px;">
                             <p:commandButton icon="fa fa-pencil"
                                              title="Modifier"
+                                             actionListener="#{clientMBean.onRowSelect()}"
                                              update="formClient"
+                                             process="@this"
                                              styleClass="GreenButton">
                                 <f:setPropertyActionListener value="#{cl}"
-                                                             target="#{clientMBean.formClient}"/>
+                                                             target="#{clientMBean.selectedClient}"/>
                             </p:commandButton>
                             <p:commandButton icon="fa fa-trash"
                                              title="Supprimer"
                                              actionListener="#{clientMBean.confirmSupprimer()}"
                                              update="formClient"
+                                             process="@this"
                                              styleClass="RedButton">
                                 <f:setPropertyActionListener value="#{cl}"
                                                              target="#{clientMBean.selectedClient}"/>
@@ -160,5 +169,4 @@
     </ui:define>
 
 </ui:composition>
-
 </html>
