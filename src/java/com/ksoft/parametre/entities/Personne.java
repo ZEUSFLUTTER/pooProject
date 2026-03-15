@@ -2,6 +2,8 @@ package com.ksoft.parametre.entities;
 
 import java.io.Serializable;
 import javax.persistence.Column;
+import javax.persistence.DiscriminatorColumn;
+import javax.persistence.DiscriminatorType;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -15,14 +17,20 @@ import javax.validation.constraints.Size;
 /**
  * Classe de base représentant une personne dans le système.
  * <p>
- * Utilise la stratégie d'héritage JOINED : chaque sous-classe aura sa propre
- * table liée à cette table via la clé primaire.
+ * Utilise InheritanceType.SINGLE_TABLE : toutes les sous-classes (Organisateur,
+ * Client, Gerant) sont dans la même table "personne".
+ * La colonne DTYPE distingue les types.
+ * <p>
+ * Avantage par rapport à JOINED : pas de JOIN SQL, EclipseLink charge
+ * tous les champs directement depuis une seule table — zéro problème
+ * de champs hérités null.
  *
  * @author projet-glsi3
  */
 @Entity
 @Table(name = "personne")
-@Inheritance(strategy = InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "DTYPE", discriminatorType = DiscriminatorType.STRING)
 public class Personne implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -51,11 +59,6 @@ public class Personne implements Serializable {
     @Column(name = "telephone", length = 20)
     private String telephone;
 
-    /**
-     * Mot de passe hashé en SHA-256 via MarketUtils.codeCrypter().
-     * Placé sur Personne pour que tous les types (Organisateur, Client, Gerant)
-     * puissent se connecter à la plateforme.
-     */
     @Size(max = 255)
     @Column(name = "password_hash", length = 255)
     private String passwordHash;
@@ -84,10 +87,8 @@ public class Personne implements Serializable {
 
     @Override
     public String toString() {
-        return "Personne{id=" + id + ", firstname=" + firstname + ", lastname=" + lastname + "}";
+        return "Personne{id=" + id + ", firstname=" + firstname + "}";
     }
-
-    // --- Getters & Setters ---
 
     public Long getId() {
         return id;

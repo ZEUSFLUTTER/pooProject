@@ -1,19 +1,17 @@
 package com.ksoft.parametre.entities;
 
 import java.io.Serializable;
+import javax.persistence.DiscriminatorValue;
 import javax.persistence.Entity;
-import javax.persistence.PrimaryKeyJoinColumn;
-import javax.persistence.Table;
 
 /**
- * Représente le gérant de la plateforme événementielle.
- * Le mot de passe est géré via Personne.passwordHash.
+ * Représente le gérant de la plateforme.
+ * DTYPE = 'Gerant' dans la table personne.
  *
  * @author projet-glsi3
  */
 @Entity
-@Table(name = "gerant")
-@PrimaryKeyJoinColumn(name = "id")
+@DiscriminatorValue("Gerant")
 public class Gerant extends Personne implements Serializable {
 
     private static final long serialVersionUID = 1L;

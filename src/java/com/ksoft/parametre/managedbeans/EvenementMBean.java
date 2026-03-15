@@ -5,9 +5,7 @@ import com.ksoft.parametre.entities.Evenement;
 import com.ksoft.parametre.entities.Organisateur;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
@@ -35,32 +33,12 @@ public class EvenementMBean implements Serializable {
 
     private Evenement formEvenement;
     private Evenement selectedEvenement;
-    private List<Evenement> listeEvenements = new ArrayList<>();
-    private List<Organisateur> listeOrganisateurs = new ArrayList<>();
 
     public EvenementMBean() {
         formEvenement = new Evenement();
         selectedEvenement = new Evenement();
     }
 
-    @PostConstruct
-    public void init() {
-        chargerOrganisateurs();
-    }
-
-    /**
-     * Requête directe sur Organisateur via findAllOrganisateurs().
-     * Évite les problèmes de cast instanceof avec la stratégie JOINED.
-     */
-    private void chargerOrganisateurs() {
-        listeOrganisateurs = personneService.findAllOrganisateurs();
-    }
-
-    /**
-     * Charge selectedEvenement dans formEvenement pour modification.
-     * Appelé par le bouton Modifier via actionListener après
-     * que f:setPropertyActionListener a rempli selectedEvenement.
-     */
     public void onRowSelect() {
         if (selectedEvenement != null && selectedEvenement.getId() != null) {
             formEvenement = selectedEvenement;
@@ -84,7 +62,6 @@ public class EvenementMBean implements Serializable {
             }
             formEvenement = new Evenement();
             selectedEvenement = new Evenement();
-            chargerOrganisateurs();
         } catch (Exception e) {
             Throwable cause = e;
             while (cause.getCause() != null) {
@@ -140,15 +117,14 @@ public class EvenementMBean implements Serializable {
         }
     }
 
-    // --- Getters & Setters ---
+    // --- Getters appelant le service directement, comme DepartementMBean ---
 
     public List<Evenement> getListeEvenements() {
-        listeEvenements = evenementService.selectionnerTout();
-        return listeEvenements;
+        return evenementService.selectionnerTout();
     }
 
-    public void setListeEvenements(List<Evenement> l) {
-        this.listeEvenements = l;
+    public List<Organisateur> getListeOrganisateurs() {
+        return personneService.findAllOrganisateurs();
     }
 
     public Evenement getFormEvenement() {
@@ -165,13 +141,5 @@ public class EvenementMBean implements Serializable {
 
     public void setSelectedEvenement(Evenement e) {
         this.selectedEvenement = e;
-    }
-
-    public List<Organisateur> getListeOrganisateurs() {
-        return listeOrganisateurs;
-    }
-
-    public void setListeOrganisateurs(List<Organisateur> l) {
-        this.listeOrganisateurs = l;
     }
 }

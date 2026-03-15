@@ -5,9 +5,7 @@ import com.ksoft.parametre.entities.Client;
 import com.ksoft.utils.MarketUtils;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
@@ -31,11 +29,6 @@ public class ClientMBean implements Serializable {
 
     private Client formClient;
     private Client selectedClient;
-    private List<Client> listeClients = new ArrayList<>();
-
-    /**
-     * Mot de passe en clair saisi dans le formulaire.
-     */
     private String motDePasse;
 
     public ClientMBean() {
@@ -43,13 +36,6 @@ public class ClientMBean implements Serializable {
         selectedClient = new Client();
     }
 
-    @PostConstruct
-    public void init() {
-    }
-
-    /**
-     * Charge selectedClient dans formClient pour modification.
-     */
     public void onRowSelect() {
         if (selectedClient != null && selectedClient.getId() != null) {
             formClient = selectedClient;
@@ -111,23 +97,15 @@ public class ClientMBean implements Serializable {
             formClient = new Client();
             selectedClient = new Client();
         } catch (Exception e) {
-            messageBean.addErrorMessage(
-                    "Impossible de supprimer. Il possede peut-etre des billets.");
+            messageBean.addErrorMessage("Impossible de supprimer.");
         }
     }
 
-    // --- Getters & Setters ---
-
     /**
-     * Utilise findAllClients() — requête directe sur la table client.
+     * Appel direct au service à chaque rendu.
      */
     public List<Client> getListeClients() {
-        listeClients = personneService.findAllClients();
-        return listeClients;
-    }
-
-    public void setListeClients(List<Client> l) {
-        this.listeClients = l;
+        return personneService.findAllClients();
     }
 
     public Client getFormClient() {
