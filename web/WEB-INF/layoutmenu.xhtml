@@ -13,6 +13,11 @@
                 <p:inputText placeholder="Search" styleClass="Fright"/>
             </f:facet>
 
+            <!--
+                Menu PARAMETRES : visible uniquement pour le Gérant.
+                Contient la gestion des organisateurs et des clients.
+                Le menu EVENEMENTS a été retiré du frontend (périmètre réduit).
+            -->
             <p:separator rendered="#{loginMBean.gerant}"/>
             <p:submenu label="PARAMETRES" rendered="#{loginMBean.gerant}">
                 <p:menuitem value="Organisateurs"
@@ -21,13 +26,6 @@
                 <p:menuitem value="Clients"
                             icon="fa fa-user"
                             url="/admin/client.xhtml"/>
-            </p:submenu>
-
-            <p:separator/>
-            <p:submenu label="EVENEMENTS">
-                <p:menuitem value="Gestion des evenements"
-                            icon="fa fa-calendar"
-                            url="/admin/evenement.xhtml"/>
             </p:submenu>
 
             <p:separator/>

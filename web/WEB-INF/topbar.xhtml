@@ -9,13 +9,18 @@
         <div id="layout-topbar" class="ShadowGray">
             <div id="layout-topbar-indent">
 
-                <!-- Logo / Titre de l'application -->
-                <a href="/web/admin/evenement.xhtml">
+                <!--
+                    Lien du logo : utilise #{request.contextPath} au lieu d'un
+                    chemin hardcodé /web/... qui casse au redéploiement sous un
+                    nom d'application différent.
+                    Redirige vers la page d'accueil du gérant (organisateurs).
+                -->
+                <h:link outcome="/admin/organisateur">
                     <span class="Fleft"
                           style="font-size:20px; font-weight:bold; color:white; padding: 22px 0 0 10px; display:inline-block;">
                         Plateforme Evenementielle
                     </span>
-                </a>
+                </h:link>
 
                 <a href="#" id="mobile-menu-button" class="BordRad3 white ShowOnMobile">
                     <i class="fa fa-bars"></i> Menu
@@ -23,7 +28,7 @@
 
                 <ul id="layout-topbar-menu">
 
-                    <!-- Nom de l'utilisateur connecté -->
+                    <!-- Nom et rôle de l'utilisateur connecté -->
                     <li>
                         <a class="Animated05 CursPointer">
                             <i class="fa fa-user"></i>

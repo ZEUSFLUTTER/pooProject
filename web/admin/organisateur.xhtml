@@ -56,22 +56,46 @@
                                      required="true"
                                      requiredMessage="Le nom est obligatoire."/>
 
+                        <!--
+                            Email : obligatoire dans tous les cas.
+                            En mode édition (id != null), le champ est rendu
+                            non modifiable (readonly) car l'email est la clé
+                            d'authentification et a une contrainte UNIQUE en base.
+                        -->
                         <h:outputLabel value="Email *"/>
                         <p:inputText value="#{organisateurMBean.formOrganisateur.email}"
                                      styleClass="inputMoyen"
                                      required="true"
-                                     requiredMessage="L'email est obligatoire."/>
+                                     requiredMessage="L'email est obligatoire."
+                                     readonly="#{organisateurMBean.formOrganisateur.id != null}"
+                                     validatorMessage="Format email invalide.">
+                            <f:validateRegex pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"/>
+                        </p:inputText>
 
                         <h:outputLabel value="Telephone"/>
                         <p:inputText value="#{organisateurMBean.formOrganisateur.telephone}"
                                      styleClass="inputMoyen"/>
 
-                        <h:outputLabel value="Mot de passe"/>
+                        <!--
+                            Mot de passe : obligatoire uniquement à la création
+                            (quand id est null). En modification, laisser vide
+                            conserve le mot de passe existant.
+                        -->
+                        <h:outputLabel value="Mot de passe *"/>
                         <p:password value="#{organisateurMBean.motDePasse}"
                                     feedback="false"
-                                    styleClass="inputMoyen"/>
+                                    styleClass="inputMoyen"
+                                    required="#{organisateurMBean.formOrganisateur.id == null}"
+                                    requiredMessage="Le mot de passe est obligatoire a la creation."/>
 
                     </h:panelGrid>
+
+                    <!-- Indication contextuelle en mode édition -->
+                    <p:outputPanel rendered="#{organisateurMBean.formOrganisateur.id != null}">
+                        <p style="color:#888; font-size:12px; margin-top:4px;">
+                            Laisser le mot de passe vide pour conserver l'actuel.
+                        </p>
+                    </p:outputPanel>
 
                     <div class="boutondiv MarTop10">
                         <p:commandButton value="Enregistrer"
