@@ -107,7 +107,15 @@ public class OrganisateurMBean implements Serializable {
      * Garantit que JSF a toujours des données fraîches au moment du rendu.
      */
     public List<Organisateur> getListeOrganisateurs() {
-        return personneService.findAllOrganisateurs();
+        System.err.println("[MBEAN] personneService=" + personneService
+                + " | bean instance=" + this.hashCode());
+        if (personneService == null) {
+            System.err.println("[MBEAN] INJECTION EJB NULLE !");
+            return new ArrayList<>();
+        }
+        List<Organisateur> liste = personneService.findAllOrganisateurs();
+        System.err.println("[MBEAN] liste.size()=" + liste.size());
+        return liste;
     }
 
     public Organisateur getFormOrganisateur() {

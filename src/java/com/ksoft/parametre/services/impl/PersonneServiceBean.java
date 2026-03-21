@@ -6,6 +6,7 @@ import com.ksoft.parametre.entities.Gerant;
 import com.ksoft.parametre.entities.Organisateur;
 import com.ksoft.parametre.entities.Personne;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import javax.ejb.Stateless;
@@ -16,6 +17,12 @@ import com.ksoft.parametre.services.PersonneServiceBeanLocal;
 
 /**
  * Implémentation EJB Stateless du service de gestion des personnes.
+ * <p>
+ * Note sur findAllOrganisateurs / findAllClients :
+ * EclipseLink 2.7 avec createNativeQuery sans ResultClass peut retourner
+ * les colonnes dans un ordre imprévisible. Pour contourner ce comportement,
+ * chaque colonne est sélectionnée séparément avec un alias numéroté, et
+ * le mapping est fait par position dans le SELECT.
  *
  * @author projet-glsi3
  */
@@ -41,63 +48,109 @@ public class PersonneServiceBean
     }
 
     /**
-     * Récupère les organisateurs via SQL natif.
+     * Retourne la liste des organisateurs.
      * <p>
-     * Les colonnes sont sélectionnées dans un ordre fixe et explicite
-     * pour garantir un mapping correct indépendamment de l'ordre physique
-     * des colonnes dans la table MySQL.
+     * Utilise une requête SQL native avec sélection explicite colonne par colonne.
+     * Les alias col0..col5 forcent l'ordre de retour indépendamment du comportement
+     * interne d'EclipseLink.
      * <p>
-     * Ordre : id[0], firstname[1], lastname[2], email[3], telephone[4], password_hash[5]
+     * Mapping : col0=id, col1=firstname, col2=lastname, col3=email,
+     * col4=telephone, col5=password_hash
      */
     @Override
     public List<Organisateur> findAllOrganisateurs() {
         List<Organisateur> result = new ArrayList<>();
         try {
+            /*
+             * Les alias col0..col5 sont volontairement distincts des noms
+             * de colonnes réels pour forcer EclipseLink à ne pas tenter
+             * un remapping automatique basé sur les noms de colonnes.
+             */
             Query query = em.createNativeQuery(
-                    "SELECT id, firstname, lastname, email, telephone, password_hash " +
-                            "FROM personne WHERE DTYPE = 'Organisateur' ORDER BY id");
+                    "SELECT " +
+                            "  p.id        AS col0, " +
+                            "  p.firstname AS col1, " +
+                            "  p.lastname  AS col2, " +
+                            "  p.email     AS col3, " +
+                            "  p.telephone AS col4, " +
+                            "  p.password_hash AS col5 " +
+                            "FROM personne p " +
+                            "WHERE p.DTYPE = 'Organisateur' " +
+                            "ORDER BY p.id");
 
-            List<Object[]> rows = query.getResultList();
-            for (Object[] row : rows) {
+            List rows = query.getResultList();
+
+            for (Object rawRow : rows) {
+                Object[] row = (Object[]) rawRow;
+
                 Organisateur o = new Organisateur();
-                o.setId(row[0] != null ? Long.parseLong(row[0].toString()) : null);
+
+                if (row[0] != null) {
+                    o.setId(((Number) row[0]).longValue());
+                }
                 o.setFirstname(row[1] != null ? row[1].toString() : "");
                 o.setLastname(row[2] != null ? row[2].toString() : "");
                 o.setEmail(row[3] != null ? row[3].toString() : "");
                 o.setTelephone(row[4] != null ? row[4].toString() : null);
                 o.setPasswordHash(row[5] != null ? row[5].toString() : null);
+
+                System.err.println("[CHECK] Organisateur construit : id=" + o.getId()
+                        + " | firstname=" + o.getFirstname()
+                        + " | lastname=" + o.getLastname()
+                        + " | class=" + o.getClass().getName());
+                result.add(o);
+
                 result.add(o);
             }
+
         } catch (Exception e) {
+            System.err.println("[PersonneServiceBean] findAllOrganisateurs erreur : " + e.getMessage());
             e.printStackTrace();
         }
         return result;
     }
 
     /**
-     * Récupère les clients via SQL natif.
-     * Même ordre de colonnes que findAllOrganisateurs.
+     * Retourne la liste des clients.
+     * Même approche que findAllOrganisateurs.
      */
     @Override
     public List<Client> findAllClients() {
         List<Client> result = new ArrayList<>();
         try {
             Query query = em.createNativeQuery(
-                    "SELECT id, firstname, lastname, email, telephone, password_hash " +
-                            "FROM personne WHERE DTYPE = 'Client' ORDER BY id");
+                    "SELECT " +
+                            "  p.id        AS col0, " +
+                            "  p.firstname AS col1, " +
+                            "  p.lastname  AS col2, " +
+                            "  p.email     AS col3, " +
+                            "  p.telephone AS col4, " +
+                            "  p.password_hash AS col5 " +
+                            "FROM personne p " +
+                            "WHERE p.DTYPE = 'Client' " +
+                            "ORDER BY p.id");
 
-            List<Object[]> rows = query.getResultList();
-            for (Object[] row : rows) {
+            List rows = query.getResultList();
+
+            for (Object rawRow : rows) {
+                Object[] row = (Object[]) rawRow;
+
                 Client c = new Client();
-                c.setId(row[0] != null ? Long.parseLong(row[0].toString()) : null);
+
+                if (row[0] != null) {
+                    c.setId(((Number) row[0]).longValue());
+                }
                 c.setFirstname(row[1] != null ? row[1].toString() : "");
                 c.setLastname(row[2] != null ? row[2].toString() : "");
                 c.setEmail(row[3] != null ? row[3].toString() : "");
                 c.setTelephone(row[4] != null ? row[4].toString() : null);
                 c.setPasswordHash(row[5] != null ? row[5].toString() : null);
+
                 result.add(c);
             }
+
         } catch (Exception e) {
+            System.err.println("[PersonneServiceBean] findAllClients erreur : " + e.getMessage());
             e.printStackTrace();
         }
         return result;
