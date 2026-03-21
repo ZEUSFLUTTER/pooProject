@@ -6,7 +6,6 @@ import com.ksoft.parametre.entities.Gerant;
 import com.ksoft.parametre.entities.Organisateur;
 import com.ksoft.parametre.entities.Personne;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import javax.ejb.Stateless;
@@ -35,6 +34,9 @@ public class PersonneServiceBean
         super(Personne.class);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Personne findByEmail(String email) {
         try {
@@ -94,12 +96,8 @@ public class PersonneServiceBean
                 o.setTelephone(row[4] != null ? row[4].toString() : null);
                 o.setPasswordHash(row[5] != null ? row[5].toString() : null);
 
-                System.err.println("[CHECK] Organisateur construit : id=" + o.getId()
-                        + " | firstname=" + o.getFirstname()
-                        + " | lastname=" + o.getLastname()
-                        + " | class=" + o.getClass().getName());
-                result.add(o);
-
+                // CORRECTION : un seul result.add(o) — l'ancienne version ajoutait
+                // l'objet deux fois à cause d'un doublon de ligne non supprimé.
                 result.add(o);
             }
 
@@ -156,16 +154,25 @@ public class PersonneServiceBean
         return result;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void inscrireOrganisateur(Organisateur organisateur) {
         em.persist(organisateur);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void inscrireClient(Client client) {
         em.persist(client);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void inscrireGerant(Gerant gerant) {
         em.persist(gerant);
