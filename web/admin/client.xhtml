@@ -42,7 +42,13 @@
             <div class="Container95 MarAuto MarTop10">
                 <p:panel header="Formulaire">
 
-                    <h:panelGrid columns="4" cellpadding="5">
+                    <!--
+                        columns="2" : chaque ligne = 1 label + 1 champ.
+                        Avec 5 champs (10 cellules), la grille est parfaitement
+                        divisible et le layout reste aligné quelle que soit la
+                        quantité de champs.
+                    -->
+                    <h:panelGrid columns="2" cellpadding="5" style="width:60%">
 
                         <h:outputLabel value="Prenom *"/>
                         <p:inputText value="#{clientMBean.formClient.firstname}"
@@ -56,12 +62,6 @@
                                      required="true"
                                      requiredMessage="Le nom est obligatoire."/>
 
-                        <!--
-                            Email : obligatoire dans tous les cas.
-                            En mode édition (id != null), le champ est rendu
-                            non modifiable (readonly) car l'email est la clé
-                            d'authentification et a une contrainte UNIQUE en base.
-                        -->
                         <h:outputLabel value="Email *"/>
                         <p:inputText value="#{clientMBean.formClient.email}"
                                      styleClass="inputMoyen"
@@ -76,11 +76,6 @@
                         <p:inputText value="#{clientMBean.formClient.telephone}"
                                      styleClass="inputMoyen"/>
 
-                        <!--
-                            Mot de passe : obligatoire uniquement à la création
-                            (quand id est null). En modification, laisser vide
-                            conserve le mot de passe existant.
-                        -->
                         <h:outputLabel value="Mot de passe *"/>
                         <p:password value="#{clientMBean.motDePasse}"
                                     feedback="false"
@@ -90,7 +85,6 @@
 
                     </h:panelGrid>
 
-                    <!-- Indication contextuelle en mode édition -->
                     <p:outputPanel rendered="#{clientMBean.formClient.id != null}">
                         <p style="color:#888; font-size:12px; margin-top:4px;">
                             Laisser le mot de passe vide pour conserver l'actuel.
