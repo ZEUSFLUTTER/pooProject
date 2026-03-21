@@ -16,6 +16,7 @@ import com.ksoft.parametre.services.PersonneServiceBeanLocal;
 
 /**
  * Managed Bean JSF pour la gestion des organisateurs.
+ * Portée ViewScoped : le bean est recréé à chaque nouvelle vue.
  *
  * @author projet-glsi3
  */
@@ -37,18 +38,28 @@ public class OrganisateurMBean implements Serializable {
         selectedOrganisateur = new Organisateur();
     }
 
+    /**
+     * Charge l'organisateur sélectionné dans le formulaire pour modification.
+     */
     public void onRowSelect() {
         if (selectedOrganisateur != null && selectedOrganisateur.getId() != null) {
             formOrganisateur = selectedOrganisateur;
         }
     }
 
+    /**
+     * Réinitialise le formulaire pour la création d'un nouvel organisateur.
+     */
     public void nouveau() {
         formOrganisateur = new Organisateur();
         selectedOrganisateur = new Organisateur();
         motDePasse = null;
     }
 
+    /**
+     * Enregistre ou met à jour l'organisateur selon la présence d'un id.
+     * En modification, le mot de passe n'est mis à jour que s'il est renseigné.
+     */
     public void enregistrer() {
         MessageBean messageBean = new MessageBean();
         try {
@@ -61,7 +72,8 @@ public class OrganisateurMBean implements Serializable {
             } else {
                 if (personneService.findByEmail(formOrganisateur.getEmail()) != null) {
                     messageBean.addMessageWarn(
-                            "Un compte existe deja avec l'email : " + formOrganisateur.getEmail());
+                            "Un compte existe deja avec l'email : "
+                                    + formOrganisateur.getEmail());
                     return;
                 }
                 if (motDePasse != null && !motDePasse.trim().isEmpty()) {
@@ -82,10 +94,16 @@ public class OrganisateurMBean implements Serializable {
         }
     }
 
+    /**
+     * Affiche la boîte de confirmation de suppression.
+     */
     public void confirmSupprimer() {
         Ajax.oncomplete("PF('confirmSupprimerOrganisateur').show()");
     }
 
+    /**
+     * Supprime l'organisateur sélectionné.
+     */
     public void supprimer() {
         MessageBean messageBean = new MessageBean();
         if (selectedOrganisateur == null || selectedOrganisateur.getId() == null) {
@@ -103,20 +121,17 @@ public class OrganisateurMBean implements Serializable {
     }
 
     /**
-     * Appel direct au service à chaque rendu — même pattern que DepartementMBean.
-     * Garantit que JSF a toujours des données fraîches au moment du rendu.
+     * Retourne la liste des organisateurs depuis le service.
+     * Appelé directement par JSF à chaque rendu du dataTable.
      */
     public List<Organisateur> getListeOrganisateurs() {
-        System.err.println("[MBEAN] personneService=" + personneService
-                + " | bean instance=" + this.hashCode());
         if (personneService == null) {
-            System.err.println("[MBEAN] INJECTION EJB NULLE !");
             return new ArrayList<>();
         }
-        List<Organisateur> liste = personneService.findAllOrganisateurs();
-        System.err.println("[MBEAN] liste.size()=" + liste.size());
-        return liste;
+        return personneService.findAllOrganisateurs();
     }
+
+    // --- Getters & Setters ---
 
     public Organisateur getFormOrganisateur() {
         return formOrganisateur;

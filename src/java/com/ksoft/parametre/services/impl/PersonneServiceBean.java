@@ -17,11 +17,13 @@ import com.ksoft.parametre.services.PersonneServiceBeanLocal;
 /**
  * Implémentation EJB Stateless du service de gestion des personnes.
  * <p>
- * Note sur findAllOrganisateurs / findAllClients :
- * EclipseLink 2.7 avec createNativeQuery sans ResultClass peut retourner
- * les colonnes dans un ordre imprévisible. Pour contourner ce comportement,
- * chaque colonne est sélectionnée séparément avec un alias numéroté, et
- * le mapping est fait par position dans le SELECT.
+ * Compatibilité JPA 1.x : createQuery(String) sans paramètre de type Class.
+ * TypedQuery n'est pas disponible dans la version de l'API JPA du projet.
+ * <p>
+ * findAllOrganisateurs et findAllClients utilisent des requêtes JPQL
+ * ciblant directement le sous-type concret. EclipseLink génère automatiquement
+ * le filtre DTYPE et mappe tous les champs hérités — aucun risque d'ordre
+ * de colonnes contrairement à l'ancienne approche native.
  *
  * @author projet-glsi3
  */
@@ -50,108 +52,43 @@ public class PersonneServiceBean
     }
 
     /**
-     * Retourne la liste des organisateurs.
+     * Retourne la liste des organisateurs via JPQL sur le type concret.
      * <p>
-     * Utilise une requête SQL native avec sélection explicite colonne par colonne.
-     * Les alias col0..col5 forcent l'ordre de retour indépendamment du comportement
-     * interne d'EclipseLink.
-     * <p>
-     * Mapping : col0=id, col1=firstname, col2=lastname, col3=email,
-     * col4=telephone, col5=password_hash
+     * En ciblant Organisateur dans la clause FROM, EclipseLink génère
+     * automatiquement le filtre DTYPE = 'Organisateur' et mappe tous
+     * les champs hérités de Personne. Les objets retournés sont des
+     * entités managées avec leurs champs correctement renseignés.
      */
     @Override
+    @SuppressWarnings("unchecked")
     public List<Organisateur> findAllOrganisateurs() {
-        List<Organisateur> result = new ArrayList<>();
         try {
-            /*
-             * Les alias col0..col5 sont volontairement distincts des noms
-             * de colonnes réels pour forcer EclipseLink à ne pas tenter
-             * un remapping automatique basé sur les noms de colonnes.
-             */
-            Query query = em.createNativeQuery(
-                    "SELECT " +
-                            "  p.id        AS col0, " +
-                            "  p.firstname AS col1, " +
-                            "  p.lastname  AS col2, " +
-                            "  p.email     AS col3, " +
-                            "  p.telephone AS col4, " +
-                            "  p.password_hash AS col5 " +
-                            "FROM personne p " +
-                            "WHERE p.DTYPE = 'Organisateur' " +
-                            "ORDER BY p.id");
-
-            List rows = query.getResultList();
-
-            for (Object rawRow : rows) {
-                Object[] row = (Object[]) rawRow;
-
-                Organisateur o = new Organisateur();
-
-                if (row[0] != null) {
-                    o.setId(((Number) row[0]).longValue());
-                }
-                o.setFirstname(row[1] != null ? row[1].toString() : "");
-                o.setLastname(row[2] != null ? row[2].toString() : "");
-                o.setEmail(row[3] != null ? row[3].toString() : "");
-                o.setTelephone(row[4] != null ? row[4].toString() : null);
-                o.setPasswordHash(row[5] != null ? row[5].toString() : null);
-
-                // CORRECTION : un seul result.add(o) — l'ancienne version ajoutait
-                // l'objet deux fois à cause d'un doublon de ligne non supprimé.
-                result.add(o);
-            }
-
+            Query query = em.createQuery(
+                    "SELECT o FROM Organisateur o ORDER BY o.lastname, o.firstname");
+            return (List<Organisateur>) query.getResultList();
         } catch (Exception e) {
-            System.err.println("[PersonneServiceBean] findAllOrganisateurs erreur : " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("[PersonneServiceBean] findAllOrganisateurs erreur : "
+                    + e.getMessage());
+            return new ArrayList<Organisateur>();
         }
-        return result;
     }
 
     /**
-     * Retourne la liste des clients.
+     * Retourne la liste des clients via JPQL sur le type concret.
      * Même approche que findAllOrganisateurs.
      */
     @Override
+    @SuppressWarnings("unchecked")
     public List<Client> findAllClients() {
-        List<Client> result = new ArrayList<>();
         try {
-            Query query = em.createNativeQuery(
-                    "SELECT " +
-                            "  p.id        AS col0, " +
-                            "  p.firstname AS col1, " +
-                            "  p.lastname  AS col2, " +
-                            "  p.email     AS col3, " +
-                            "  p.telephone AS col4, " +
-                            "  p.password_hash AS col5 " +
-                            "FROM personne p " +
-                            "WHERE p.DTYPE = 'Client' " +
-                            "ORDER BY p.id");
-
-            List rows = query.getResultList();
-
-            for (Object rawRow : rows) {
-                Object[] row = (Object[]) rawRow;
-
-                Client c = new Client();
-
-                if (row[0] != null) {
-                    c.setId(((Number) row[0]).longValue());
-                }
-                c.setFirstname(row[1] != null ? row[1].toString() : "");
-                c.setLastname(row[2] != null ? row[2].toString() : "");
-                c.setEmail(row[3] != null ? row[3].toString() : "");
-                c.setTelephone(row[4] != null ? row[4].toString() : null);
-                c.setPasswordHash(row[5] != null ? row[5].toString() : null);
-
-                result.add(c);
-            }
-
+            Query query = em.createQuery(
+                    "SELECT c FROM Client c ORDER BY c.lastname, c.firstname");
+            return (List<Client>) query.getResultList();
         } catch (Exception e) {
-            System.err.println("[PersonneServiceBean] findAllClients erreur : " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("[PersonneServiceBean] findAllClients erreur : "
+                    + e.getMessage());
+            return new ArrayList<Client>();
         }
-        return result;
     }
 
     /**
