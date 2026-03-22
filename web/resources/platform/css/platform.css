@@ -421,9 +421,16 @@ body.login-body::after {
     width: 130px !important;
     vertical-align: middle !important;
 }
-/* Colonne champ — prend le reste */
+/* Colonne champ — vertical-align middle sur toutes les cellules.
+ * Le p:outputPanel avec layout="block" gère le hint sans casser l'alignement.
+ */
 .ui-panelgrid td:nth-child(even) {
-    vertical-align: top !important;
+    vertical-align: middle !important;
+}
+/* p:outputPanel utilisé comme wrapper dans le panelGrid */
+.ui-panelgrid td:nth-child(even) > .ui-outputpanel {
+    display: block;
+    vertical-align: middle;
 }
 
 /* Labels */

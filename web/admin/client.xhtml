@@ -79,18 +79,18 @@
                                      placeholder="00228-XXXXXXXX"/>
 
                         <h:outputLabel value="Mot de passe *"/>
-                        <div>
-                            <p:password value="#{clientMBean.motDePasse}"
+                        <p:outputPanel layout="block">
+                            <p:password value="#{organisateurMBean.motDePasse}"
                                         feedback="false"
                                         styleClass="inputMoyen"
-                                        required="#{clientMBean.formClient.id == null}"
+                                        required="#{organisateurMBean.formOrganisateur.id == null}"
                                         requiredMessage="Le mot de passe est obligatoire à la création."/>
-                            <p:outputPanel rendered="#{clientMBean.formClient.id != null}">
-                                <div class="field-hint">
-                                    Laisser vide pour conserver le mot de passe actuel.
-                                </div>
+                            <p:outputPanel rendered="#{organisateurMBean.formOrganisateur.id != null}"
+                                           layout="block"
+                                           styleClass="field-hint">
+                                Laisser vide pour conserver le mot de passe actuel.
                             </p:outputPanel>
-                        </div>
+                        </p:outputPanel>
 
                     </h:panelGrid>
 
