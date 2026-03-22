@@ -136,6 +136,7 @@
                         <p:column headerText="Actions" style="text-align:center; width:100px;">
                             <p:commandButton icon="fa fa-pencil"
                                              title="Modifier"
+                                             immediate="true"
                                              actionListener="#{organisateurMBean.onRowSelect()}"
                                              update="formOrganisateur"
                                              process="@this"
@@ -145,6 +146,7 @@
                             </p:commandButton>
                             <p:commandButton icon="fa fa-trash"
                                              title="Supprimer"
+                                             immediate="true"
                                              actionListener="#{organisateurMBean.confirmSupprimer()}"
                                              update="formOrganisateur"
                                              process="@this"
@@ -168,6 +170,7 @@
                              header="Confirmation"
                              severity="alert">
                 <p:commandButton value="Oui, supprimer"
+                                 immediate="true"
                                  action="#{organisateurMBean.supprimer()}"
                                  update="formOrganisateur"
                                  oncomplete="PF('confirmSupprimerOrganisateur').hide()"
