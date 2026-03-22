@@ -1,0 +1,682 @@
+/*
+ * platform.css
+ * Feuille de style centralisée — Plateforme Evenementielle GLSI3 2026
+ *
+ * Structure :
+ *   1. Variables CSS
+ *   2. Base & body
+ *   3. Page de login
+ *   4. Topbar
+ *   5. Menu sidebar
+ *   6. Zone de contenu
+ *   7. Panels PrimeFaces
+ *   8. Formulaires (labels, inputs, panelgrid)
+ *   9. Boutons
+ *  10. Tableau p:dataTable
+ *  11. Paginateur
+ *  12. Growl / messages
+ *  13. Dialogs
+ *  14. Footer
+ *  15. Utilitaires
+ */
+
+/* ============================================================
+   1. VARIABLES CSS
+   ============================================================ */
+:root {
+    --c-bg:           #f0f4f8;
+    --c-card:         #ffffff;
+    --c-card-header:  #f8fafc;
+    --c-border:       #e2e8f0;
+    --c-text:         #1e293b;
+    --c-text-2:       #64748b;
+    --c-text-3:       #94a3b8;
+    --c-blue:         #3b82f6;
+    --c-indigo:       #6366f1;
+    --c-green:        #10b981;
+    --c-green-d:      #059669;
+    --c-red:          #ef4444;
+    --c-red-d:        #dc2626;
+    --c-dark:         #0f1923;
+    --c-dark-2:       #1a2a3a;
+    --shadow-sm:      0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md:      0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg:      0 10px 32px rgba(0,0,0,0.12);
+    --r-sm:           8px;
+    --r-md:           12px;
+}
+
+/* ============================================================
+   2. BASE
+   ============================================================ */
+* { box-sizing: border-box; }
+
+body {
+    background-color: var(--c-bg) !important;
+    font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important;
+    color: var(--c-text) !important;
+    margin: 0 !important;
+}
+
+/* ============================================================
+   3. PAGE DE LOGIN
+   ============================================================ */
+body.login-body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--c-dark) 0%, var(--c-dark-2) 60%, #0d1f2d 100%) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Cercles décoratifs flous */
+body.login-body::before {
+    content: '';
+    position: fixed;
+    top: -15%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,0.13) 0%, transparent 70%);
+    pointer-events: none;
+}
+body.login-body::after {
+    content: '';
+    position: fixed;
+    bottom: -15%;
+    left: -8%;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99,102,241,0.10) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* Carte de login */
+.login-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 20px;
+    padding: 44px 40px 36px;
+    width: 400px;
+    max-width: 94vw;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 28px 56px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05) inset;
+    animation: loginFadeIn 0.45s ease forwards;
+}
+@keyframes loginFadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Icône ronde en haut de la carte de login */
+.login-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--c-blue), var(--c-indigo));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+    font-size: 24px;
+    color: #fff;
+}
+
+/* Titres login */
+.login-title {
+    color: #f1f5f9;
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: -0.4px;
+    margin-bottom: 4px;
+    font-family: 'Georgia', serif;
+}
+.login-subtitle {
+    color: rgba(148,163,184,0.75);
+    font-size: 11px;
+    text-align: center;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    font-family: 'Trebuchet MS', sans-serif;
+}
+
+/* Groupe label + input dans le login */
+.login-field { margin-bottom: 16px; }
+.login-label {
+    display: block;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    font-family: 'Trebuchet MS', sans-serif;
+}
+
+/* Inputs de la carte login */
+.login-card .ui-inputfield {
+    background: rgba(255,255,255,0.07) !important;
+    border: 1px solid rgba(255,255,255,0.13) !important;
+    border-radius: var(--r-sm) !important;
+    color: #f1f5f9 !important;
+    padding: 11px 14px !important;
+    font-size: 13px !important;
+    width: 100% !important;
+    transition: border-color 0.2s, background 0.2s !important;
+}
+.login-card .ui-inputfield:focus {
+    border-color: var(--c-indigo) !important;
+    background: rgba(99,102,241,0.09) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.18) !important;
+}
+.login-card .ui-inputfield::placeholder { color: rgba(148,163,184,0.45) !important; }
+
+/* Bouton connexion */
+.btn-login {
+    width: 100% !important;
+    padding: 12px !important;
+    background: linear-gradient(135deg, var(--c-blue), var(--c-indigo)) !important;
+    border: none !important;
+    border-radius: var(--r-sm) !important;
+    color: #fff !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    margin-top: 6px;
+    box-shadow: 0 6px 20px rgba(99,102,241,0.32) !important;
+    transition: opacity 0.15s, transform 0.1s !important;
+}
+.btn-login:hover { opacity: 0.88 !important; transform: translateY(-1px) !important; }
+
+/* Pied de la carte login */
+.login-footer {
+    margin-top: 24px;
+    text-align: center;
+    color: rgba(100,116,139,0.65);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 18px;
+    font-family: 'Trebuchet MS', sans-serif;
+}
+
+/* ============================================================
+   4. TOPBAR
+   ============================================================ */
+#layout-topbar {
+    background: linear-gradient(90deg, var(--c-dark) 0%, var(--c-dark-2) 100%) !important;
+    border-bottom: 2px solid var(--c-blue) !important;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.35) !important;
+    height: 58px !important;
+    padding: 0 !important;
+}
+#layout-topbar-indent {
+    display: flex !important;
+    align-items: center !important;
+    height: 58px !important;
+    padding: 0 20px !important;
+}
+
+/* Branding */
+.topbar-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    text-decoration: none !important;
+    flex: 1 !important;
+}
+.topbar-brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--c-blue), var(--c-indigo));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(99,102,241,0.35);
+    font-size: 16px;
+    color: #fff;
+    flex-shrink: 0;
+}
+.topbar-brand-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f1f5f9 !important;
+    letter-spacing: -0.2px;
+    font-family: 'Georgia', serif;
+    line-height: 1;
+}
+.topbar-brand-sub {
+    display: block;
+    font-size: 9px;
+    color: rgba(148,163,184,0.55);
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-family: 'Trebuchet MS', sans-serif;
+    margin-top: 2px;
+}
+
+/* Actions droite topbar */
+#layout-topbar-menu {
+    display: flex !important;
+    align-items: center !important;
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 4px !important;
+}
+.topbar-user-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 22px;
+    padding: 5px 12px 5px 6px;
+}
+.topbar-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--c-blue), var(--c-indigo));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #fff;
+    flex-shrink: 0;
+}
+.topbar-username {
+    color: #e2e8f0;
+    font-size: 12px;
+    font-family: 'Trebuchet MS', sans-serif;
+    font-weight: 500;
+}
+.topbar-sep {
+    width: 1px;
+    height: 24px;
+    background: rgba(255,255,255,0.10);
+    margin: 0 6px;
+}
+.topbar-logout {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 6px 12px !important;
+    border-radius: var(--r-sm) !important;
+    color: #94a3b8 !important;
+    font-size: 12px !important;
+    font-family: 'Trebuchet MS', sans-serif !important;
+    text-decoration: none !important;
+    transition: background 0.15s, color 0.15s !important;
+    cursor: pointer !important;
+}
+.topbar-logout:hover {
+    background: rgba(239,68,68,0.13) !important;
+    color: #f87171 !important;
+}
+
+/* ============================================================
+   5. MENU SIDEBAR
+   ============================================================ */
+#layout-menu { background: var(--c-dark-2) !important; }
+
+/* ============================================================
+   6. ZONE DE CONTENU
+   ============================================================ */
+#layout-portlets-cover {
+    background: var(--c-bg) !important;
+    min-height: calc(100vh - 58px);
+    padding: 16px 20px 32px !important;
+}
+
+/* ============================================================
+   7. PANELS PRIMEFACES
+   ============================================================ */
+.ui-panel {
+    border: 1px solid var(--c-border) !important;
+    border-radius: var(--r-md) !important;
+    box-shadow: var(--shadow-sm) !important;
+    overflow: hidden !important;
+    background: var(--c-card) !important;
+    margin-bottom: 12px !important;
+}
+.ui-panel .ui-panel-titlebar {
+    background: var(--c-card-header) !important;
+    border-bottom: 1px solid var(--c-border) !important;
+    border-radius: var(--r-md) var(--r-md) 0 0 !important;
+    padding: 11px 18px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--c-text) !important;
+}
+.ui-panel .ui-panel-content {
+    padding: 16px 18px !important;
+    background: var(--c-card) !important;
+}
+
+/* ============================================================
+   8. FORMULAIRES
+   ============================================================ */
+
+/* Barre de titre de page */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+}
+.page-header-left { display: flex; align-items: center; gap: 10px; }
+.page-header-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #fff;
+    flex-shrink: 0;
+}
+.icon-blue  { background: linear-gradient(135deg, var(--c-blue), var(--c-indigo)); box-shadow: 0 3px 10px rgba(99,102,241,0.22); }
+.icon-green { background: linear-gradient(135deg, var(--c-green), var(--c-green-d)); box-shadow: 0 3px 10px rgba(16,185,129,0.22); }
+
+.page-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--c-text);
+    font-family: 'Georgia', serif;
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+}
+.page-title small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--c-text-2);
+    font-family: 'Trebuchet MS', sans-serif;
+    margin-top: 1px;
+}
+
+/* PanelGrid formulaire : suppression de l'espacement excessif */
+.ui-panelgrid { border: none !important; width: 100% !important; }
+.ui-panelgrid .ui-panelgrid-cell {
+    border: none !important;
+    padding: 5px 10px 5px 0 !important;
+    vertical-align: middle !important;
+}
+/* Colonne label — largeur fixe */
+.ui-panelgrid td:nth-child(odd) {
+    width: 130px !important;
+    vertical-align: middle !important;
+}
+/* Colonne champ — prend le reste */
+.ui-panelgrid td:nth-child(even) {
+    vertical-align: top !important;
+}
+
+/* Labels */
+.ui-outputlabel {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.6px !important;
+    text-transform: uppercase !important;
+    color: var(--c-text-2) !important;
+}
+
+/* Inputs */
+.ui-inputfield {
+    border: 1px solid var(--c-border) !important;
+    border-radius: var(--r-sm) !important;
+    padding: 8px 11px !important;
+    font-size: 13px !important;
+    color: var(--c-text) !important;
+    background: #fff !important;
+    transition: border-color 0.15s, box-shadow 0.15s !important;
+    font-family: 'Trebuchet MS', sans-serif !important;
+    width: 100% !important;
+}
+.ui-inputfield:focus {
+    border-color: var(--c-blue) !important;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.11) !important;
+    outline: none !important;
+}
+.ui-inputfield.ui-state-error {
+    border-color: var(--c-red) !important;
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.09) !important;
+}
+
+/* inputMoyen : classe du projet — on garde une largeur raisonnable */
+.inputMoyen { width: 280px !important; max-width: 100% !important; }
+
+/* Hint sous un champ */
+.field-hint {
+    font-size: 11px;
+    color: var(--c-text-3);
+    margin-top: 4px;
+    font-family: 'Trebuchet MS', sans-serif;
+}
+
+/* Séparateur léger avant les boutons d'action */
+.section-divider {
+    height: 1px;
+    background: var(--c-border);
+    margin: 12px 0 10px;
+}
+
+/* Rangée de boutons d'action */
+.boutondiv {
+    display: flex !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+}
+
+/* ============================================================
+   9. BOUTONS
+   ============================================================ */
+.ui-button {
+    border-radius: var(--r-sm) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    padding: 7px 16px !important;
+    transition: opacity 0.15s, transform 0.1s !important;
+    font-family: 'Trebuchet MS', sans-serif !important;
+    border: none !important;
+    cursor: pointer !important;
+}
+.ui-button:hover  { opacity: 0.88 !important; transform: translateY(-1px) !important; }
+.ui-button:active { transform: translateY(0) !important; }
+
+/* Vert */
+.GreenButton,
+.GreenButton .ui-button,
+.ui-button.GreenButton {
+    background: linear-gradient(135deg, var(--c-green), var(--c-green-d)) !important;
+    color: #fff !important;
+    box-shadow: 0 3px 10px rgba(16,185,129,0.22) !important;
+}
+
+/* Rouge */
+.RedButton,
+.RedButton .ui-button,
+.ui-button.RedButton {
+    background: linear-gradient(135deg, var(--c-red), var(--c-red-d)) !important;
+    color: #fff !important;
+    box-shadow: 0 3px 10px rgba(239,68,68,0.20) !important;
+}
+
+/*
+ * Boutons icône dans le tableau :
+ * on réduit la taille et on les met côte à côte (row).
+ */
+.ui-datatable .ui-button {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    padding: 0 !important;
+    border-radius: 7px !important;
+    margin: 0 2px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    vertical-align: middle !important;
+}
+/* Conteneur des boutons d'action dans chaque ligne */
+.action-cell {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    flex-wrap: nowrap !important;
+}
+
+/* ============================================================
+   10. TABLEAU p:dataTable
+   ============================================================ */
+.ui-datatable { border: none !important; }
+
+.ui-datatable thead th,
+.ui-datatable .ui-datatable-thead > tr > th {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
+    border-bottom: 2px solid var(--c-border) !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    padding: 10px 14px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.9px !important;
+    text-transform: uppercase !important;
+    color: var(--c-text-2) !important;
+}
+
+.ui-datatable tbody tr,
+.ui-datatable .ui-datatable-data > tr {
+    border-bottom: 1px solid #f1f5f9 !important;
+    transition: background 0.10s !important;
+}
+.ui-datatable tbody tr:hover,
+.ui-datatable .ui-datatable-data > tr:hover { background: #f8fafc !important; }
+.ui-datatable tbody tr:last-child { border-bottom: none !important; }
+.ui-datatable tbody tr:nth-child(even) { background: #fafbfc !important; }
+
+.ui-datatable tbody td,
+.ui-datatable .ui-datatable-data > tr > td {
+    padding: 9px 14px !important;
+    font-size: 13px !important;
+    color: var(--c-text) !important;
+    border: none !important;
+}
+
+/* Email coloré */
+.cell-email-blue { color: var(--c-blue) !important; }
+.cell-email-green { color: var(--c-green) !important; }
+
+/* ============================================================
+   11. PAGINATEUR
+   ============================================================ */
+.ui-paginator {
+    background: var(--c-card-header) !important;
+    border-top: 1px solid var(--c-border) !important;
+    padding: 8px 14px !important;
+    border-radius: 0 0 var(--r-sm) var(--r-sm) !important;
+}
+.ui-paginator .ui-paginator-page,
+.ui-paginator .ui-paginator-next,
+.ui-paginator .ui-paginator-prev,
+.ui-paginator .ui-paginator-first,
+.ui-paginator .ui-paginator-last {
+    border-radius: 5px !important;
+    color: var(--c-text-2) !important;
+    font-size: 11px !important;
+    padding: 3px 7px !important;
+}
+.ui-paginator .ui-state-active {
+    background: var(--c-blue) !important;
+    color: #fff !important;
+    border: none !important;
+}
+
+/* ============================================================
+   12. GROWL / MESSAGES
+   ============================================================ */
+.ui-growl {
+    top: 66px !important;
+    right: 16px !important;
+    z-index: 9999 !important;
+}
+.ui-growl-item-container {
+    border-radius: var(--r-sm) !important;
+    box-shadow: var(--shadow-lg) !important;
+}
+
+/* ============================================================
+   13. DIALOGS
+   ============================================================ */
+.ui-dialog {
+    border-radius: var(--r-md) !important;
+    box-shadow: var(--shadow-lg) !important;
+    border: 1px solid var(--c-border) !important;
+    overflow: hidden !important;
+}
+.ui-dialog .ui-dialog-titlebar {
+    background: var(--c-card-header) !important;
+    border-bottom: 1px solid var(--c-border) !important;
+    padding: 12px 18px !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    color: var(--c-text) !important;
+}
+.ui-dialog .ui-dialog-content {
+    padding: 20px 20px 12px !important;
+    font-size: 13px !important;
+    color: var(--c-text-2) !important;
+}
+.ui-dialog .ui-dialog-footer {
+    padding: 10px 20px 16px !important;
+    background: var(--c-card) !important;
+    border-top: none !important;
+    display: flex !important;
+    gap: 8px !important;
+    justify-content: flex-end !important;
+}
+
+/* ============================================================
+   14. FOOTER
+   ============================================================ */
+.layout-portlets-box {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid var(--c-border);
+}
+.layout-portlets-box .ui-outputlabel {
+    color: var(--c-text-3) !important;
+    font-size: 10px !important;
+    letter-spacing: 1px !important;
+}
+
+/* ============================================================
+   15. UTILITAIRES
+   ============================================================ */
+.MarTop10 { margin-top: 10px !important; }
+.MarAuto  { margin-left: auto !important; margin-right: auto !important; }
+
+/* Spinner AJAX */
+#layout-portlets-cover .ui-ajaxstatus {
+    position: fixed !important;
+    right: 16px !important;
+    bottom: 16px !important;
+    z-index: 9999 !important;
+}
