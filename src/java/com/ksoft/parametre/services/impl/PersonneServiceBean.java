@@ -65,11 +65,20 @@ public class PersonneServiceBean
         try {
             Query query = em.createQuery(
                     "SELECT o FROM Organisateur o ORDER BY o.lastname, o.firstname");
-            return (List<Organisateur>) query.getResultList();
+            // Hint EclipseLink pour forcer le refresh et le bon type
+            query.setHint("eclipselink.refresh", "true");
+            List rawList = query.getResultList();
+            List<Organisateur> result = new java.util.ArrayList<>();
+            for (Object obj : rawList) {
+                if (obj instanceof Organisateur) {
+                    result.add((Organisateur) obj);
+                }
+            }
+            return result;
         } catch (Exception e) {
             System.err.println("[PersonneServiceBean] findAllOrganisateurs erreur : "
                     + e.getMessage());
-            return new ArrayList<Organisateur>();
+            return new java.util.ArrayList<>();
         }
     }
 

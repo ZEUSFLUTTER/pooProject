@@ -125,10 +125,13 @@ public class OrganisateurMBean implements Serializable {
      * Appelé directement par JSF à chaque rendu du dataTable.
      */
     public List<Organisateur> getListeOrganisateurs() {
-        if (personneService == null) {
-            return new ArrayList<>();
+        List<Organisateur> liste = personneService.findAllOrganisateurs();
+        if (liste != null && !liste.isEmpty()) {
+            System.err.println("[DEBUG] type réel : "
+                    + liste.get(0).getClass().getName()
+                    + " | firstname=" + liste.get(0).getFirstname());
         }
-        return personneService.findAllOrganisateurs();
+        return liste;
     }
 
     // --- Getters & Setters ---

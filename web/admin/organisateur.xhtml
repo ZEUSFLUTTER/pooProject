@@ -42,12 +42,6 @@
             <div class="Container95 MarAuto MarTop10">
                 <p:panel header="Formulaire">
 
-                    <!--
-                        columns="2" : chaque ligne = 1 label + 1 champ.
-                        Avec 5 champs (10 cellules), la grille est parfaitement
-                        divisible et le layout reste aligné quelle que soit la
-                        quantité de champs.
-                    -->
                     <h:panelGrid columns="2" cellpadding="5" style="width:60%">
 
                         <h:outputLabel value="Prenom *"/>
@@ -116,7 +110,7 @@
 
                     <p:dataTable id="tableOrganisateur"
                                  value="#{organisateurMBean.listeOrganisateurs}"
-                                 var="org"
+                                 var="orga"
                                  paginator="true"
                                  rows="10"
                                  paginatorPosition="bottom"
@@ -124,19 +118,19 @@
                                  styleClass="Wid100">
 
                         <p:column headerText="Prenom">
-                            <h:outputText value="#{org.firstname}"/>
+                            <h:outputText value="#{orga.firstname}"/>
                         </p:column>
 
                         <p:column headerText="Nom">
-                            <h:outputText value="#{org.lastname}"/>
+                            <h:outputText value="#{orga.lastname}"/>
                         </p:column>
 
                         <p:column headerText="Email">
-                            <h:outputText value="#{org.email}"/>
+                            <h:outputText value="#{orga.email}"/>
                         </p:column>
 
                         <p:column headerText="Telephone">
-                            <h:outputText value="#{org.telephone}"/>
+                            <h:outputText value="#{orga.telephone}"/>
                         </p:column>
 
                         <p:column headerText="Actions" style="text-align:center; width:100px;">
@@ -146,7 +140,7 @@
                                              update="formOrganisateur"
                                              process="@this"
                                              styleClass="GreenButton">
-                                <f:setPropertyActionListener value="#{org}"
+                                <f:setPropertyActionListener value="#{orga}"
                                                              target="#{organisateurMBean.selectedOrganisateur}"/>
                             </p:commandButton>
                             <p:commandButton icon="fa fa-trash"
@@ -155,7 +149,7 @@
                                              update="formOrganisateur"
                                              process="@this"
                                              styleClass="RedButton">
-                                <f:setPropertyActionListener value="#{org}"
+                                <f:setPropertyActionListener value="#{orga}"
                                                              target="#{organisateurMBean.selectedOrganisateur}"/>
                             </p:commandButton>
                         </p:column>
