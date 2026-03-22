@@ -8,53 +8,59 @@
 <ui:composition template="/WEB-INF/template.xhtml">
 
     <ui:define name="head">
-        <title>Gestion des Organisateurs</title>
+        <title>Organisateurs — Plateforme Evenementielle</title>
     </ui:define>
 
     <ui:define name="content">
         <h:form id="formOrganisateur">
 
-            <p:growl id="growl" showDetail="true" showSummary="false" autoUpdate="true" life="3000"/>
+            <p:growl id="growl" showDetail="true" showSummary="false"
+                     autoUpdate="true" life="3000"/>
 
-            <!-- ============================================================ -->
-            <!-- TITRE + BOUTON NOUVEAU                                        -->
-            <!-- ============================================================ -->
+            <!-- Barre de titre -->
             <div class="Container95 MarAuto MarTop10">
                 <p:panel>
-                    <div class="Fleft">
-                        <span class="Fs20">Gestion des Organisateurs</span>
-                    </div>
-                    <div class="Fright">
-                        <p:commandButton value="Nouveau"
+                    <div class="page-header">
+                        <div class="page-header-left">
+                            <div class="page-header-icon icon-blue">
+                                <i class="fa fa-users"/>
+                            </div>
+                            <div>
+                                <div class="page-title">
+                                    Gestion des Organisateurs
+                                    <small>Administration des comptes organisateurs</small>
+                                </div>
+                            </div>
+                        </div>
+                        <p:commandButton value="Nouvel organisateur"
                                          icon="fa fa-plus"
                                          actionListener="#{organisateurMBean.nouveau()}"
                                          update="formOrganisateur"
                                          process="@this"
                                          styleClass="GreenButton"/>
                     </div>
-                    <div class="ClearFix"></div>
                 </p:panel>
             </div>
 
-            <!-- ============================================================ -->
-            <!-- FORMULAIRE DE SAISIE                                          -->
-            <!-- ============================================================ -->
-            <div class="Container95 MarAuto MarTop10">
-                <p:panel header="Formulaire">
+            <!-- Formulaire -->
+            <div class="Container95 MarAuto">
+                <p:panel header="Informations du compte">
 
-                    <h:panelGrid columns="2" cellpadding="5" style="width:60%">
+                    <h:panelGrid columns="2" cellpadding="5" style="max-width:500px;">
 
-                        <h:outputLabel value="Prenom *"/>
+                        <h:outputLabel value="Prénom *"/>
                         <p:inputText value="#{organisateurMBean.formOrganisateur.firstname}"
                                      styleClass="inputMoyen"
                                      required="true"
-                                     requiredMessage="Le prenom est obligatoire."/>
+                                     requiredMessage="Le prénom est obligatoire."
+                                     placeholder="Ex: Marie"/>
 
                         <h:outputLabel value="Nom *"/>
                         <p:inputText value="#{organisateurMBean.formOrganisateur.lastname}"
                                      styleClass="inputMoyen"
                                      required="true"
-                                     requiredMessage="Le nom est obligatoire."/>
+                                     requiredMessage="Le nom est obligatoire."
+                                     placeholder="Ex: Louise"/>
 
                         <h:outputLabel value="Email *"/>
                         <p:inputText value="#{organisateurMBean.formOrganisateur.email}"
@@ -62,30 +68,35 @@
                                      required="true"
                                      requiredMessage="L'email est obligatoire."
                                      readonly="#{organisateurMBean.formOrganisateur.id != null}"
-                                     validatorMessage="Format email invalide.">
+                                     validatorMessage="Format email invalide."
+                                     placeholder="marie@exemple.com">
                             <f:validateRegex pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"/>
                         </p:inputText>
 
-                        <h:outputLabel value="Telephone"/>
+                        <h:outputLabel value="Téléphone"/>
                         <p:inputText value="#{organisateurMBean.formOrganisateur.telephone}"
-                                     styleClass="inputMoyen"/>
+                                     styleClass="inputMoyen"
+                                     placeholder="00228-XXXXXXXX"/>
 
                         <h:outputLabel value="Mot de passe *"/>
-                        <p:password value="#{organisateurMBean.motDePasse}"
-                                    feedback="false"
-                                    styleClass="inputMoyen"
-                                    required="#{organisateurMBean.formOrganisateur.id == null}"
-                                    requiredMessage="Le mot de passe est obligatoire a la creation."/>
+                        <div>
+                            <p:password value="#{organisateurMBean.motDePasse}"
+                                        feedback="false"
+                                        styleClass="inputMoyen"
+                                        required="#{organisateurMBean.formOrganisateur.id == null}"
+                                        requiredMessage="Le mot de passe est obligatoire à la création."/>
+                            <p:outputPanel rendered="#{organisateurMBean.formOrganisateur.id != null}">
+                                <div class="field-hint">
+                                    Laisser vide pour conserver le mot de passe actuel.
+                                </div>
+                            </p:outputPanel>
+                        </div>
 
                     </h:panelGrid>
 
-                    <p:outputPanel rendered="#{organisateurMBean.formOrganisateur.id != null}">
-                        <p style="color:#888; font-size:12px; margin-top:4px;">
-                            Laisser le mot de passe vide pour conserver l'actuel.
-                        </p>
-                    </p:outputPanel>
+                    <div class="section-divider"/>
 
-                    <div class="boutondiv MarTop10">
+                    <div class="boutondiv">
                         <p:commandButton value="Enregistrer"
                                          icon="fa fa-save"
                                          action="#{organisateurMBean.enregistrer()}"
@@ -102,10 +113,8 @@
                 </p:panel>
             </div>
 
-            <!-- ============================================================ -->
-            <!-- TABLEAU DE LISTE                                              -->
-            <!-- ============================================================ -->
-            <div class="Container95 MarAuto MarTop10">
+            <!-- Tableau -->
+            <div class="Container95 MarAuto">
                 <p:panel header="Liste des Organisateurs">
 
                     <p:dataTable id="tableOrganisateur"
@@ -114,46 +123,56 @@
                                  paginator="true"
                                  rows="10"
                                  paginatorPosition="bottom"
-                                 emptyMessage="Aucun organisateur enregistre."
-                                 styleClass="Wid100">
+                                 emptyMessage="Aucun organisateur enregistré."
+                                 styleClass="Wid100"
+                                 rowHover="true">
 
-                        <p:column headerText="Prenom">
+                        <p:column headerText="Prénom"  sortBy="#{orga.firstname}">
                             <h:outputText value="#{orga.firstname}"/>
                         </p:column>
 
-                        <p:column headerText="Nom">
+                        <p:column headerText="Nom" sortBy="#{orga.lastname}">
                             <h:outputText value="#{orga.lastname}"/>
                         </p:column>
 
                         <p:column headerText="Email">
-                            <h:outputText value="#{orga.email}"/>
+                            <span class="cell-email-blue">
+                                <h:outputText value="#{orga.email}"/>
+                            </span>
                         </p:column>
 
-                        <p:column headerText="Telephone">
+                        <p:column headerText="Téléphone">
                             <h:outputText value="#{orga.telephone}"/>
                         </p:column>
 
-                        <p:column headerText="Actions" style="text-align:center; width:100px;">
-                            <p:commandButton icon="fa fa-pencil"
-                                             title="Modifier"
-                                             immediate="true"
-                                             actionListener="#{organisateurMBean.onRowSelect()}"
-                                             update="formOrganisateur"
-                                             process="@this"
-                                             styleClass="GreenButton">
-                                <f:setPropertyActionListener value="#{orga}"
-                                                             target="#{organisateurMBean.selectedOrganisateur}"/>
-                            </p:commandButton>
-                            <p:commandButton icon="fa fa-trash"
-                                             title="Supprimer"
-                                             immediate="true"
-                                             actionListener="#{organisateurMBean.confirmSupprimer()}"
-                                             update="formOrganisateur"
-                                             process="@this"
-                                             styleClass="RedButton">
-                                <f:setPropertyActionListener value="#{orga}"
-                                                             target="#{organisateurMBean.selectedOrganisateur}"/>
-                            </p:commandButton>
+                        <p:column headerText="Actions"
+                                  style="text-align:center; width:80px;">
+                            <!--
+                                action-cell : conteneur flex row pour aligner
+                                les boutons côte à côte (et non en colonne).
+                            -->
+                            <div class="action-cell">
+                                <p:commandButton icon="fa fa-pencil"
+                                                 title="Modifier"
+                                                 immediate="true"
+                                                 actionListener="#{organisateurMBean.onRowSelect()}"
+                                                 update="formOrganisateur"
+                                                 process="@this"
+                                                 styleClass="GreenButton">
+                                    <f:setPropertyActionListener value="#{orga}"
+                                                                 target="#{organisateurMBean.selectedOrganisateur}"/>
+                                </p:commandButton>
+                                <p:commandButton icon="fa fa-trash"
+                                                 title="Supprimer"
+                                                 immediate="true"
+                                                 actionListener="#{organisateurMBean.confirmSupprimer()}"
+                                                 update="formOrganisateur"
+                                                 process="@this"
+                                                 styleClass="RedButton">
+                                    <f:setPropertyActionListener value="#{orga}"
+                                                                 target="#{organisateurMBean.selectedOrganisateur}"/>
+                                </p:commandButton>
+                            </div>
                         </p:column>
 
                     </p:dataTable>
@@ -161,21 +180,22 @@
                 </p:panel>
             </div>
 
-            <!-- ============================================================ -->
-            <!-- DIALOG DE CONFIRMATION SUPPRESSION                            -->
-            <!-- ============================================================ -->
+            <!-- Confirmation suppression -->
             <p:confirmDialog id="confirmSupprimerOrganisateur"
                              widgetVar="confirmSupprimerOrganisateur"
-                             message="Confirmer la suppression de cet organisateur ?"
-                             header="Confirmation"
-                             severity="alert">
+                             message="Êtes-vous sûr de vouloir supprimer cet organisateur ? Cette action est irréversible."
+                             header="Confirmer la suppression"
+                             severity="alert"
+                             style="width:400px;">
                 <p:commandButton value="Oui, supprimer"
+                                 icon="fa fa-trash"
                                  immediate="true"
                                  action="#{organisateurMBean.supprimer()}"
                                  update="formOrganisateur"
                                  oncomplete="PF('confirmSupprimerOrganisateur').hide()"
                                  styleClass="RedButton"/>
                 <p:commandButton value="Annuler"
+                                 icon="fa fa-times"
                                  process="@this"
                                  oncomplete="PF('confirmSupprimerOrganisateur').hide()"/>
             </p:confirmDialog>

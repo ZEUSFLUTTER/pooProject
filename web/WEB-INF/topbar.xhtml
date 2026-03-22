@@ -1,52 +1,54 @@
 <ui:composition
         xmlns="http://www.w3.org/1999/xhtml"
-        xmlns:f="http://java.sun.com/jsf/core"
         xmlns:h="http://java.sun.com/jsf/html"
         xmlns:ui="http://java.sun.com/jsf/facelets"
         xmlns:p="http://primefaces.org/ui">
 
     <h:form id="formTopbar">
-        <div id="layout-topbar" class="ShadowGray">
+        <div id="layout-topbar">
             <div id="layout-topbar-indent">
 
-                <!--
-                    Lien du logo : utilise #{request.contextPath} au lieu d'un
-                    chemin hardcodé /web/... qui casse au redéploiement sous un
-                    nom d'application différent.
-                    Redirige vers la page d'accueil du gérant (organisateurs).
-                -->
-                <h:link outcome="/admin/organisateur">
-                    <span class="Fleft"
-                          style="font-size:20px; font-weight:bold; color:white; padding: 22px 0 0 10px; display:inline-block;">
-                        Plateforme Evenementielle
-                    </span>
+                <!-- Branding -->
+                <h:link outcome="/admin/organisateur" styleClass="topbar-brand">
+                    <div class="topbar-brand-icon">
+                        <i class="fa fa-ticket"/>
+                    </div>
+                    <div>
+                        <span class="topbar-brand-name">
+                            Plateforme Evenementielle
+                            <small class="topbar-brand-sub">GLSI3 · 2026</small>
+                        </span>
+                    </div>
                 </h:link>
 
+                <!-- Mobile -->
                 <a href="#" id="mobile-menu-button" class="BordRad3 white ShowOnMobile">
-                    <i class="fa fa-bars"></i> Menu
+                    <i class="fa fa-bars"/> Menu
                 </a>
 
+                <!-- Actions droite -->
                 <ul id="layout-topbar-menu">
-
-                    <!-- Nom et rôle de l'utilisateur connecté -->
                     <li>
-                        <a class="Animated05 CursPointer">
-                            <i class="fa fa-user"></i>
-                            <h:outputText value=" #{loginMBean.utilisateurConnecte.firstname}"/>
-                            <h:outputText value=" #{loginMBean.utilisateurConnecte.lastname}"/>
-                        </a>
+                        <div class="topbar-user-chip">
+                            <div class="topbar-avatar">
+                                <i class="fa fa-user"/>
+                            </div>
+                            <span class="topbar-username">
+                                <h:outputText value="#{loginMBean.utilisateurConnecte.firstname}"/>
+                                <h:outputText value=" #{loginMBean.utilisateurConnecte.lastname}"/>
+                            </span>
+                        </div>
                     </li>
-
-                    <li class="fa fa-ellipsis-v menu-separator"></li>
-
-                    <!-- Déconnexion -->
+                    <li><div class="topbar-sep"/></li>
                     <li>
-                        <h:commandLink value="Deconnexion"
-                                       action="#{loginMBean.deconnecter()}"
-                                       styleClass="fa fa-sign-out"/>
+                        <h:commandLink action="#{loginMBean.deconnecter()}"
+                                       styleClass="topbar-logout">
+                            <i class="fa fa-sign-out"/>
+                            Déconnexion
+                        </h:commandLink>
                     </li>
-
                 </ul>
+
             </div>
         </div>
     </h:form>

@@ -14,46 +14,45 @@
     </f:facet>
     <title>Plateforme Evenementielle</title>
     <h:outputScript name="js/layout.js" library="spark-layout"/>
+
+    <!--
+        Les feuilles de styles du thème spark sont chargées ici une seule fois.
+        platform.css centralise tous les overrides de design du projet.
+        Les pages filles n'ont pas à redéclarer de styles.
+    -->
+    <h:outputStylesheet name="css/core-layout.css"          library="spark-layout"/>
+    <h:outputStylesheet name="css/main.css"                 library="spark-layout"/>
+    <h:outputStylesheet name="css/font-awesome.css"         library="spark-layout"/>
+    <h:outputStylesheet name="css/animate.css"              library="spark-layout"/>
+    <h:outputStylesheet name="css/spark-layout-orange_1.css" library="spark-layout"/>
+    <h:outputStylesheet name="css/theme.css"                library="primefaces-spark-orange"/>
+    <h:outputStylesheet name="font-awesome.css"             library="css"/>
+    <!-- Feuille de style centralisée du projet — doit être chargée EN DERNIER -->
+    <h:outputStylesheet name="css/platform.css"             library="platform"/>
+
+    <!-- Slot pour les titres ou styles spécifiques d'une page fille -->
     <ui:insert name="head"/>
 </h:head>
 
-<h:body style="font-family: monospace">
-    <div id="menu-mask"></div>
+<h:body>
+    <div id="menu-mask"/>
 
     <ui:include src="topbar.xhtml"/>
     <ui:include src="layoutmenu.xhtml"/>
 
-    <div id="layout-portlets-cover">
-
-        <!--
-            Zone de contenu principal.
-            Chaque page fille insère son contenu ici via :
-            <ui:define name="content"> ... </ui:define>
-        -->
+    <div id="layout-portlets-cover" style="margin-bottom: 20px;">
         <ui:insert name="content">
             Contenu par défaut
         </ui:insert>
-
         <ui:include src="footer.xhtml"/>
     </div>
 
-    <!-- Indicateur de chargement AJAX (coin bas droite) -->
-    <p:ajaxStatus style="width:32px;height:32px;position:fixed;right:7px;bottom:7px">
+    <p:ajaxStatus style="width:32px;height:32px;position:fixed;right:16px;bottom:16px;z-index:9999;">
         <f:facet name="start">
             <p:graphicImage name="images/preloader.gif" library="spark-layout"/>
         </f:facet>
-        <f:facet name="complete">
-            <h:outputText value=""/>
-        </f:facet>
+        <f:facet name="complete"><h:outputText value=""/></f:facet>
     </p:ajaxStatus>
-
-    <h:outputStylesheet name="css/core-layout.css" library="spark-layout"/>
-    <h:outputStylesheet name="css/main.css" library="spark-layout"/>
-    <h:outputStylesheet name="css/font-awesome.css" library="spark-layout"/>
-    <h:outputStylesheet name="css/animate.css" library="spark-layout"/>
-    <h:outputStylesheet name="css/spark-layout-orange_1.css" library="spark-layout"/>
-    <h:outputStylesheet name="css/theme.css" library="primefaces-spark-orange"/>
-    <h:outputStylesheet name="font-awesome.css" library="css"/>
 </h:body>
 
 </html>

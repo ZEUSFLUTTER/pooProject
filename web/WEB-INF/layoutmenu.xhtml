@@ -6,13 +6,7 @@
         xmlns:ui="http://java.sun.com/jsf/facelets"
         xmlns:p="http://primefaces.org/ui">
     <h:form>
-        <ps:menu>
-
-            <f:facet name="options">
-                <p:commandButton type="button" icon="fa fa-search Fs18 white" styleClass="Fright"/>
-                <p:inputText placeholder="Search" styleClass="Fright"/>
-            </f:facet>
-
+        <ps:menu style="margin-top: 10px;">
             <p:separator rendered="#{loginMBean.gerant}"/>
             <p:submenu label="PARAMETRES" rendered="#{loginMBean.gerant}">
                 <p:menuitem value="Organisateurs"

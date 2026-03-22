@@ -2,86 +2,67 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://java.sun.com/jsf/html"
       xmlns:f="http://java.sun.com/jsf/core"
-      xmlns:ui="http://java.sun.com/jsf/facelets"
       xmlns:p="http://primefaces.org/ui">
 
 <h:head>
     <f:facet name="first">
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     </f:facet>
-    <title>Connexion - Plateforme Evenementielle</title>
+    <title>Connexion — Plateforme Evenementielle</title>
     <h:outputScript name="js/layout.js" library="spark-layout"/>
+    <!-- Feuille de style centralisée du projet -->
+    <h:outputStylesheet name="css/platform.css" library="platform"/>
+    <h:outputStylesheet name="css/font-awesome.css" library="spark-layout"/>
+    <h:outputStylesheet name="font-awesome.css" library="css"/>
 </h:head>
 
-<h:body>
-    <div id="layout-portlets-cover">
+<h:body styleClass="login-body">
 
-        <!--
-            Boite de login centrée.
-            Utilise les classes CSS du theme spark-layout existant.
-        -->
-        <div class="other-pages-box Container30 Responsive50 MarAuto Fnone TexAlCenter ShadowGray"
-             style="margin-top:8%;">
+    <div class="login-card">
 
-            <div class="Container90 Fnone MarAuto TexAlCenter">
-
-                <div class="EmptyBox30"></div>
-
-                <span class="Fs24 Wid100 DispBlock" style="font-weight:bold;">
-                        Plateforme Evenementielle
-                    </span>
-                <span class="Fs14 Wid100 DispBlock" style="color:#888; margin-bottom:24px;">
-                        GLSI3 - 2026
-                    </span>
-
-                <h:form id="formLogin">
-
-                    <p:growl id="growlLogin"
-                             showDetail="true"
-                             showSummary="false"
-                             autoUpdate="true"
-                             life="4000"/>
-
-                    <h:panelGrid columns="1" cellpadding="6" style="width:100%">
-
-                        <p:inputText value="#{loginMBean.email}"
-                                     placeholder="Adresse email"
-                                     styleClass="inputGrand"
-                                     required="true"
-                                     requiredMessage="L'email est obligatoire."/>
-
-                        <p:password value="#{loginMBean.motDePasse}"
-                                    placeholder="Mot de passe"
-                                    feedback="false"
-                                    styleClass="inputGrand"
-                                    required="true"
-                                    requiredMessage="Le mot de passe est obligatoire."/>
-
-                    </h:panelGrid>
-
-                    <div class="EmptyBox10"></div>
-
-                    <p:commandButton value="Se connecter"
-                                     icon="fa fa-sign-in"
-                                     action="#{loginMBean.connecter()}"
-                                     update="formLogin"
-                                     styleClass="GreenButton Wid80"/>
-
-                    <div class="EmptyBox30"></div>
-
-                </h:form>
-            </div>
+        <!-- Icône principale -->
+        <div class="login-icon">
+            <i class="fa fa-ticket"/>
         </div>
+
+        <div class="login-title">Plateforme Evenementielle</div>
+        <div class="login-subtitle">GLSI3 · 2026</div>
+
+        <h:form id="formLogin">
+
+            <p:growl id="growlLogin" showDetail="true" showSummary="false"
+                     autoUpdate="true" life="4000"/>
+
+            <div class="login-field">
+                <label class="login-label">Adresse email</label>
+                <p:inputText value="#{loginMBean.email}"
+                             placeholder="vous@exemple.com"
+                             required="true"
+                             requiredMessage="L'email est obligatoire."
+                             style="width:100%;"/>
+            </div>
+
+            <div class="login-field">
+                <label class="login-label">Mot de passe</label>
+                <p:password value="#{loginMBean.motDePasse}"
+                            placeholder="••••••••"
+                            feedback="false"
+                            required="true"
+                            requiredMessage="Le mot de passe est obligatoire."
+                            style="width:100%;"/>
+            </div>
+
+            <p:commandButton value="Se connecter"
+                             icon="fa fa-sign-in"
+                             action="#{loginMBean.connecter()}"
+                             update="formLogin"
+                             styleClass="btn-login"/>
+        </h:form>
+
+        <div class="login-footer">Accès réservé au personnel autorisé</div>
     </div>
 
-    <h:outputStylesheet name="css/core-layout.css" library="spark-layout"/>
-    <h:outputStylesheet name="css/font-awesome.css" library="spark-layout"/>
-    <h:outputStylesheet name="css/animate.css" library="spark-layout"/>
-    <h:outputStylesheet name="css/spark-layout-orange_1.css" library="spark-layout"/>
-    <h:outputStylesheet name="css/theme.css" library="primefaces-spark-orange"/>
-    <h:outputStylesheet name="font-awesome.css" library="css"/>
 </h:body>
-
 </html>

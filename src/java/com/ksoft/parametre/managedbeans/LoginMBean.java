@@ -103,7 +103,7 @@ public class LoginMBean implements Serializable {
         try {
             ExternalContext ec = FacesContext.getCurrentInstance().getExternalContext();
             ec.invalidateSession();
-            ec.redirect(ec.getRequestContextPath() + "/login.xhtml");
+            ec.redirect(ec.getRequestContextPath() + "/index.xhtml");
         } catch (IOException e) {
             // JSF gère la redirection si une exception survient ici
         }

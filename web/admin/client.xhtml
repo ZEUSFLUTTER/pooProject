@@ -8,53 +8,59 @@
 <ui:composition template="/WEB-INF/template.xhtml">
 
     <ui:define name="head">
-        <title>Gestion des Clients</title>
+        <title>Clients — Plateforme Evenementielle</title>
     </ui:define>
 
     <ui:define name="content">
         <h:form id="formClient">
 
-            <p:growl id="growl" showDetail="true" showSummary="false" autoUpdate="true" life="3000"/>
+            <p:growl id="growl" showDetail="true" showSummary="false"
+                     autoUpdate="true" life="3000"/>
 
-            <!-- ============================================================ -->
-            <!-- TITRE + BOUTON NOUVEAU                                        -->
-            <!-- ============================================================ -->
+            <!-- Barre de titre -->
             <div class="Container95 MarAuto MarTop10">
                 <p:panel>
-                    <div class="Fleft">
-                        <span class="Fs20">Gestion des Clients</span>
-                    </div>
-                    <div class="Fright">
-                        <p:commandButton value="Nouveau"
+                    <div class="page-header">
+                        <div class="page-header-left">
+                            <div class="page-header-icon icon-green">
+                                <i class="fa fa-user"/>
+                            </div>
+                            <div>
+                                <div class="page-title">
+                                    Gestion des Clients
+                                    <small>Administration des comptes clients</small>
+                                </div>
+                            </div>
+                        </div>
+                        <p:commandButton value="Nouveau client"
                                          icon="fa fa-plus"
                                          actionListener="#{clientMBean.nouveau()}"
                                          update="formClient"
                                          process="@this"
                                          styleClass="GreenButton"/>
                     </div>
-                    <div class="ClearFix"></div>
                 </p:panel>
             </div>
 
-            <!-- ============================================================ -->
-            <!-- FORMULAIRE DE SAISIE                                          -->
-            <!-- ============================================================ -->
-            <div class="Container95 MarAuto MarTop10">
-                <p:panel header="Formulaire">
+            <!-- Formulaire -->
+            <div class="Container95 MarAuto">
+                <p:panel header="Informations du compte">
 
-                    <h:panelGrid columns="2" cellpadding="5" style="width:60%">
+                    <h:panelGrid columns="2" cellpadding="5" style="max-width:500px;">
 
-                        <h:outputLabel value="Prenom *"/>
+                        <h:outputLabel value="Prénom *"/>
                         <p:inputText value="#{clientMBean.formClient.firstname}"
                                      styleClass="inputMoyen"
                                      required="true"
-                                     requiredMessage="Le prenom est obligatoire."/>
+                                     requiredMessage="Le prénom est obligatoire."
+                                     placeholder="Ex: Marie"/>
 
                         <h:outputLabel value="Nom *"/>
                         <p:inputText value="#{clientMBean.formClient.lastname}"
                                      styleClass="inputMoyen"
                                      required="true"
-                                     requiredMessage="Le nom est obligatoire."/>
+                                     requiredMessage="Le nom est obligatoire."
+                                     placeholder="Ex: Louise"/>
 
                         <h:outputLabel value="Email *"/>
                         <p:inputText value="#{clientMBean.formClient.email}"
@@ -62,30 +68,35 @@
                                      required="true"
                                      requiredMessage="L'email est obligatoire."
                                      readonly="#{clientMBean.formClient.id != null}"
-                                     validatorMessage="Format email invalide.">
+                                     validatorMessage="Format email invalide."
+                                     placeholder="marie@exemple.com">
                             <f:validateRegex pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"/>
                         </p:inputText>
 
-                        <h:outputLabel value="Telephone"/>
+                        <h:outputLabel value="Téléphone"/>
                         <p:inputText value="#{clientMBean.formClient.telephone}"
-                                     styleClass="inputMoyen"/>
+                                     styleClass="inputMoyen"
+                                     placeholder="00228-XXXXXXXX"/>
 
                         <h:outputLabel value="Mot de passe *"/>
-                        <p:password value="#{clientMBean.motDePasse}"
-                                    feedback="false"
-                                    styleClass="inputMoyen"
-                                    required="#{clientMBean.formClient.id == null}"
-                                    requiredMessage="Le mot de passe est obligatoire a la creation."/>
+                        <div>
+                            <p:password value="#{clientMBean.motDePasse}"
+                                        feedback="false"
+                                        styleClass="inputMoyen"
+                                        required="#{clientMBean.formClient.id == null}"
+                                        requiredMessage="Le mot de passe est obligatoire à la création."/>
+                            <p:outputPanel rendered="#{clientMBean.formClient.id != null}">
+                                <div class="field-hint">
+                                    Laisser vide pour conserver le mot de passe actuel.
+                                </div>
+                            </p:outputPanel>
+                        </div>
 
                     </h:panelGrid>
 
-                    <p:outputPanel rendered="#{clientMBean.formClient.id != null}">
-                        <p style="color:#888; font-size:12px; margin-top:4px;">
-                            Laisser le mot de passe vide pour conserver l'actuel.
-                        </p>
-                    </p:outputPanel>
+                    <div class="section-divider"/>
 
-                    <div class="boutondiv MarTop10">
+                    <div class="boutondiv">
                         <p:commandButton value="Enregistrer"
                                          icon="fa fa-save"
                                          action="#{clientMBean.enregistrer()}"
@@ -102,10 +113,8 @@
                 </p:panel>
             </div>
 
-            <!-- ============================================================ -->
-            <!-- TABLEAU DE LISTE                                              -->
-            <!-- ============================================================ -->
-            <div class="Container95 MarAuto MarTop10">
+            <!-- Tableau -->
+            <div class="Container95 MarAuto">
                 <p:panel header="Liste des Clients">
 
                     <p:dataTable id="tableClient"
@@ -114,46 +123,52 @@
                                  paginator="true"
                                  rows="10"
                                  paginatorPosition="bottom"
-                                 emptyMessage="Aucun client enregistre."
-                                 styleClass="Wid100">
+                                 emptyMessage="Aucun client enregistré."
+                                 styleClass="Wid100"
+                                 rowHover="true">
 
-                        <p:column headerText="Prenom">
+                        <p:column headerText="Prénom" sortBy="#{cl.firstname}">
                             <h:outputText value="#{cl.firstname}"/>
                         </p:column>
 
-                        <p:column headerText="Nom">
+                        <p:column headerText="Nom" sortBy="#{cl.lastname}">
                             <h:outputText value="#{cl.lastname}"/>
                         </p:column>
 
                         <p:column headerText="Email">
-                            <h:outputText value="#{cl.email}"/>
+                            <span class="cell-email-green">
+                                <h:outputText value="#{cl.email}"/>
+                            </span>
                         </p:column>
 
-                        <p:column headerText="Telephone">
+                        <p:column headerText="Téléphone">
                             <h:outputText value="#{cl.telephone}"/>
                         </p:column>
 
-                        <p:column headerText="Actions" style="text-align:center; width:100px;">
-                            <p:commandButton icon="fa fa-pencil"
-                                             title="Modifier"
-                                             immediate="true"
-                                             actionListener="#{clientMBean.onRowSelect()}"
-                                             update="formClient"
-                                             process="@this"
-                                             styleClass="GreenButton">
-                                <f:setPropertyActionListener value="#{cl}"
-                                                             target="#{clientMBean.selectedClient}"/>
-                            </p:commandButton>
-                            <p:commandButton icon="fa fa-trash"
-                                             title="Supprimer"
-                                             immediate="true"
-                                             actionListener="#{clientMBean.confirmSupprimer()}"
-                                             update="formClient"
-                                             process="@this"
-                                             styleClass="RedButton">
-                                <f:setPropertyActionListener value="#{cl}"
-                                                             target="#{clientMBean.selectedClient}"/>
-                            </p:commandButton>
+                        <p:column headerText="Actions"
+                                  style="text-align:center; width:80px;">
+                            <div class="action-cell">
+                                <p:commandButton icon="fa fa-pencil"
+                                                 title="Modifier"
+                                                 immediate="true"
+                                                 actionListener="#{clientMBean.onRowSelect()}"
+                                                 update="formClient"
+                                                 process="@this"
+                                                 styleClass="GreenButton">
+                                    <f:setPropertyActionListener value="#{cl}"
+                                                                 target="#{clientMBean.selectedClient}"/>
+                                </p:commandButton>
+                                <p:commandButton icon="fa fa-trash"
+                                                 title="Supprimer"
+                                                 immediate="true"
+                                                 actionListener="#{clientMBean.confirmSupprimer()}"
+                                                 update="formClient"
+                                                 process="@this"
+                                                 styleClass="RedButton">
+                                    <f:setPropertyActionListener value="#{cl}"
+                                                                 target="#{clientMBean.selectedClient}"/>
+                                </p:commandButton>
+                            </div>
                         </p:column>
 
                     </p:dataTable>
@@ -161,21 +176,22 @@
                 </p:panel>
             </div>
 
-            <!-- ============================================================ -->
-            <!-- DIALOG DE CONFIRMATION SUPPRESSION                            -->
-            <!-- ============================================================ -->
+            <!-- Confirmation suppression -->
             <p:confirmDialog id="confirmSupprimerClient"
                              widgetVar="confirmSupprimerClient"
-                             message="Confirmer la suppression de ce client ?"
-                             header="Confirmation"
-                             severity="alert">
+                             message="Êtes-vous sûr de vouloir supprimer ce client ? Cette action est irréversible."
+                             header="Confirmer la suppression"
+                             severity="alert"
+                             style="width:400px;">
                 <p:commandButton value="Oui, supprimer"
+                                 icon="fa fa-trash"
                                  immediate="true"
                                  action="#{clientMBean.supprimer()}"
                                  update="formClient"
                                  oncomplete="PF('confirmSupprimerClient').hide()"
                                  styleClass="RedButton"/>
                 <p:commandButton value="Annuler"
+                                 icon="fa fa-times"
                                  process="@this"
                                  oncomplete="PF('confirmSupprimerClient').hide()"/>
             </p:confirmDialog>
