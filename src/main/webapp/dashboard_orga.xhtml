@@ -195,6 +195,24 @@
             </div>
         </div>
         
+        <!-- Actions Rapides -->
+        <div class="quick-actions">
+            <h:form>
+                <h:commandLink action="#{dashboardOrgaBean.creerEvenement}" styleClass="action-btn">
+                    <i class="pi pi-plus-circle"></i>
+                    <span>Créer un événement</span>
+                </h:commandLink>
+                <h:commandLink action="#{dashboardOrgaBean.voirMesEvenements}" styleClass="action-btn">
+                    <i class="pi pi-list"></i>
+                    <span>Mes Événements</span>
+                </h:commandLink>
+                <h:commandLink action="#{dashboardOrgaBean.gererEmployes}" styleClass="action-btn">
+                    <i class="pi pi-users"></i>
+                    <span>Gérer les employés</span>
+                </h:commandLink>
+            </h:form>
+        </div>
+        
     
     </ui:define>
 </ui:composition>

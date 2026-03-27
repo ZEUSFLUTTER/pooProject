@@ -1,0 +1,145 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template.xhtml">
+    
+    <ui:define name="title">Créer un événement</ui:define>
+    
+    <ui:define name="head">
+        <style>
+            .event-card {
+                background: white;
+                padding: 40px;
+                border-radius: 12px;
+                box-shadow: 0 4px 16px rgba(0, 71, 255, 0.1);
+                margin-top: 20px;
+            }
+            .form-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+            .field {
+                display: flex;
+                flex-direction: column;
+                margin-bottom: 20px;
+            }
+            .field label {
+                margin-bottom: 8px;
+                font-weight: 600;
+                color: #2c3e50;
+            }
+            .full-width {
+                grid-column: 1 / -1;
+            }
+            .submit-btn {
+                background: linear-gradient(135deg, #0047FF 0%, #0039CC 100%) !important;
+                border: none !important;
+                padding: 12px 30px !important;
+                font-size: 16px !important;
+                font-weight: 600 !important;
+                border-radius: 8px !important;
+                transition: transform 0.3s ease !important;
+            }
+            .submit-btn:hover {
+                transform: translateY(-2px);
+            }
+            .title-section {
+                margin-bottom: 30px;
+                border-bottom: 2px solid #f0f2f5;
+                padding-bottom: 15px;
+            }
+            .title-section h2 {
+                color: #0047FF;
+                margin: 0;
+            }
+        </style>
+    </ui:define>
+    
+    <ui:define name="pageIcon">
+        <i class="pi pi-calendar-plus"></i>
+    </ui:define>
+    
+    <ui:define name="pageTitle">
+        Créer un événement
+    </ui:define>
+    
+    <ui:define name="content">
+        <div class="event-card">
+            <div class="title-section">
+                <h2>Informations de l'événement et Génération des Tickets</h2>
+                <p>Remplissez les détails ci-dessous. Le système générera automatiquement les tickets Standards et VIP correspondants.</p>
+            </div>
+            
+            <h:form id="eventForm">
+                <p:growl id="messages" showDetail="true" life="5000" />
+                
+                <div class="form-grid">
+                    <!-- Title -->
+                    <div class="field full-width">
+                        <label for="titre">Titre de l'événement</label>
+                        <p:inputText id="titre" value="#{eventController.evenement.titre}" required="true" requiredMessage="Le titre est obligatoire" placeholder="Ex: Concert Jazz"/>
+                    </div>
+                    
+                    <!-- Type -->
+                    <div class="field">
+                        <label for="typeEvenement">Type d'événement</label>
+                        <p:selectOneMenu id="typeEvenement" value="#{eventController.evenement.typeEvenement}" required="true" requiredMessage="Séléctionnez un type">
+                            <f:selectItem itemLabel="Sélectionnez un type" itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{eventController.typesEvenement}" var="type" itemLabel="#{type}" itemValue="#{type}"/>
+                        </p:selectOneMenu>
+                    </div>
+                    
+                    <!-- Date -->
+                    <div class="field">
+                        <label for="dateEvenement">Date et Heure</label>
+                        <p:datePicker id="dateEvenement" value="#{eventController.evenement.dateEvenement}" showTime="true" required="true" requiredMessage="La date est obligatoire"/>
+                    </div>
+                    
+                    <!-- Lieu -->
+                    <div class="field full-width">
+                        <label for="lieu">Lieu (Stade, Salle, etc.)</label>
+                        <p:inputText id="lieu" value="#{eventController.evenement.lieu}" required="true" requiredMessage="Le lieu est obligatoire" placeholder="Ex: Stade de l'Amitié"/>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="field full-width">
+                        <label for="description">Description (Optionnel)</label>
+                        <p:inputTextarea id="description" value="#{eventController.evenement.description}" rows="4" placeholder="Détails de l'événement..."/>
+                    </div>
+                    
+                    <!-- Capacities -->
+                    <div class="field">
+                        <label for="capaciteTotale">Capacité Totale (Nombre de places)</label>
+                        <p:spinner id="capaciteTotale" value="#{eventController.evenement.capaciteTotale}" min="1" required="true" requiredMessage="Capacité totale requise"/>
+                    </div>
+                    
+                    <div class="field">
+                        <label for="capaciteVip">Capacité VIP (Inclus dans Total)</label>
+                        <p:spinner id="capaciteVip" value="#{eventController.evenement.capaciteVip}" min="0" required="true" />
+                    </div>
+                    
+                    <!-- Prices -->
+                    <div class="field">
+                        <label for="prixStandard">Prix Ticket Standard (FCFA)</label>
+                        <p:inputNumber id="prixStandard" value="#{eventController.evenement.prixStandard}" required="true" symbol=" FCFA" symbolPosition="s" decimalPlaces="0"/>
+                    </div>
+                    
+                    <div class="field">
+                        <label for="prixVip">Prix Ticket VIP (FCFA)</label>
+                        <p:inputNumber id="prixVip" value="#{eventController.evenement.prixVip}" required="true" symbol=" FCFA" symbolPosition="s" decimalPlaces="0"/>
+                    </div>
+                    
+                    <div class="field full-width" style="margin-top: 20px; align-items: flex-end;">
+                        <h:outputText value="Attention: La génération physique de plus de 10 000 billets peut prendre quelques secondes. Merci de patienter après le clic..." style="color: #6c757d; font-size: 13px; display: block; margin-bottom: 10px;"/>
+                        <p:commandButton value="Créer l'Événement &amp; Tickets" action="#{eventController.creerEvenement}" update="eventForm @form" styleClass="submit-btn" icon="pi pi-check" />
+                    </div>
+                </div>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

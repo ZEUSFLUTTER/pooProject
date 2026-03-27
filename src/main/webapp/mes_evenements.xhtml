@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template.xhtml">
+    
+    <ui:define name="title">Mes Événements</ui:define>
+    
+    <ui:define name="head">
+        <style>
+            .events-card {
+                background: white;
+                padding: 30px;
+                border-radius: 12px;
+                box-shadow: 0 4px 16px rgba(0, 71, 255, 0.1);
+                margin-top: 20px;
+            }
+            .status-badge {
+                padding: 6px 12px;
+                border-radius: 20px;
+                font-weight: 600;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            .status-active {
+                background-color: #e8f5e9;
+                color: #2e7d32;
+                border: 1px solid #c8e6c9;
+            }
+            .status-past {
+                background-color: #ffebee;
+                color: #c62828;
+                border: 1px solid #ffcdd2;
+            }
+            .status-today {
+                background-color: #e3f2fd;
+                color: #1565c0;
+                border: 1px solid #bbdefb;
+            }
+            /* Ligne grisée pour les événements passés */
+            .row-past {
+                opacity: 0.6;
+                background-color: #fafafa !important;
+            }
+        </style>
+    </ui:define>
+    
+    <ui:define name="pageIcon">
+        <i class="pi pi-list"></i>
+    </ui:define>
+    
+    <ui:define name="pageTitle">
+        Mes Événements
+    </ui:define>
+    
+    <ui:define name="content">
+        <div class="events-card">
+            
+            <h:form id="formEvenements">
+                <p:growl id="messages" showDetail="true" life="5000" />
+                
+                <p:dataTable var="evt" value="#{manageEventsController.evenements}" 
+                             emptyMessage="Aucun événement trouvé."
+                             paginator="true" rows="10"
+                             paginatorPosition="bottom"
+                             styleClass="p-mt-2"
+                             rowStyleClass="#{evt.dateEvenement.time le manageEventsController.currentDate.time ? 'row-past' : ''}">
+                    
+                    <p:column headerText="Statut" style="width:120px; text-align:center;">
+                        <!-- Si la date est passée -->
+                        <h:outputText value="Terminé" rendered="#{evt.dateEvenement.time le manageEventsController.currentDate.time}" styleClass="status-badge status-past" />
+                        <!-- Si la date est future -->
+                        <h:outputText value="À venir" rendered="#{evt.dateEvenement.time gt manageEventsController.currentDate.time}" styleClass="status-badge status-active" />
+                    </p:column>
+                    
+                    <p:column headerText="Titre" sortBy="#{evt.titre}" filterBy="#{evt.titre}">
+                        <h:outputText value="#{evt.titre}" />
+                    </p:column>
+                    
+                    <p:column headerText="Type" sortBy="#{evt.typeEvenement}">
+                        <h:outputText value="#{evt.typeEvenement}" />
+                    </p:column>
+                    
+                    <p:column headerText="Date" sortBy="#{evt.dateEvenement}">
+                        <h:outputText value="#{evt.dateEvenement}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                        </h:outputText>
+                    </p:column>
+                    
+                    <p:column headerText="Lieu">
+                        <h:outputText value="#{evt.lieu}" />
+                    </p:column>
+                    
+                    <p:column headerText="Capacité (Places)">
+                        <h:outputText value="#{evt.capaciteTotale} (dont #{evt.capaciteVip} VIP)" />
+                    </p:column>
+                    
+                    <p:column headerText="Prix">
+                        <h:outputText value="Std: #{evt.prixStandard} FCFA | VIP: #{evt.prixVip} FCFA" />
+                    </p:column>
+                    
+                    <p:column headerText="Actions" style="width:100px; text-align:center;">
+                        <!-- Open Dialog for Edit -->
+                        <p:commandButton icon="pi pi-pencil" title="Modifier"
+                                         oncomplete="PF('dlgModifier').show()"
+                                         update=":formDialog">
+                            <f:setPropertyActionListener value="#{evt}" target="#{manageEventsController.evenementSelectionne}" />
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+            
+            <!-- Dialog pour la modification -->
+            <p:dialog header="Modifier l'événement" widgetVar="dlgModifier" modal="true" showEffect="fade" hideEffect="fade" resizable="false" width="500">
+                <h:form id="formDialog">
+                    <!-- Note: Le backend a besoin de private Evenement evenementSelectionne + get/set dans le controller -->
+                    <!-- On s'assure que si c'est null, on n'affiche pas d'erreur -->
+                    <p:panelGrid columns="2" layout="flex" columnClasses="p-col-4, p-col-8" styleClass="ui-noborder" rendered="#{not empty manageEventsController.evenementSelectionne}">
+                        
+                        <p:outputLabel for="titre" value="Titre:" />
+                        <p:inputText id="titre" value="#{manageEventsController.evenementSelectionne.titre}" required="true" />
+                        
+                        <p:outputLabel for="lieu" value="Lieu:" />
+                        <p:inputText id="lieu" value="#{manageEventsController.evenementSelectionne.lieu}" required="true" />
+                        
+                        <p:outputLabel for="dateE" value="Date:" />
+                        <p:datePicker id="dateE" value="#{manageEventsController.evenementSelectionne.dateEvenement}" showTime="true" />
+                        
+                        <!-- On informe que les capacités ne sont pas modifiables -->
+                        <h:outputText value="" />
+                        <h:outputText value="Notes: Les capacités et prix ne sont pas modifiables après la génération des tickets." style="color: gray; font-size: 0.8em;"/>
+                    </p:panelGrid>
+                    
+                    <f:facet name="footer">
+                        <p:commandButton value="Enregistrer" icon="pi pi-check" 
+                                         actionListener="#{manageEventsController.sauvegarderModification}" 
+                                         update=":formEvenements"
+                                         oncomplete="if (!args.validationFailed) PF('dlgModifier').hide()" />
+                        <p:commandButton value="Annuler" icon="pi pi-times" onclick="PF('dlgModifier').hide()" type="button" styleClass="ui-button-secondary" />
+                    </f:facet>
+                </h:form>
+            </p:dialog>
+            
+        </div>
+    </ui:define>
+</ui:composition>

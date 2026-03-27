@@ -27,6 +27,9 @@ public class DashboardOrgaBean implements Serializable {
     private PersonneService personneService;
     
     @Inject
+    private service.EvenementService evenementService;
+    
+    @Inject
     private SecurityHelper securityHelper;
     
     @Inject
@@ -63,10 +66,10 @@ public class DashboardOrgaBean implements Serializable {
             Long organisateurId = organisateurConnecte.getId();
             
             // KPIs spécifiques à cet organisateur
-            mesEvenements = 8; // TODO: service.countEventsByOrganisateur(organisateurId)
-            billetsVendus = 245; // TODO: service.countBilletsByOrganisateur(organisateurId)
-            mesEmployes = 3; // TODO: personneService.countEmployesByOrganisateur(organisateurId)
-            mesClients = 156; // TODO: service.countClientsByOrganisateur(organisateurId)
+            mesEvenements = evenementService.compterEvenementsParOrganisateur(organisateurId);
+            billetsVendus = evenementService.compterBilletsVendusParOrganisateur(organisateurId);
+            mesEmployes = 0; // TODO: personneService.countEmployesByOrganisateur(organisateurId)
+            mesClients = 0; // TODO: service.countClientsByOrganisateur(organisateurId)
             // chiffreAffaires déjà défini en FCFA
             
             // Charger les employés de cet organisateur (simulé pour l'instant)
@@ -93,10 +96,15 @@ public class DashboardOrgaBean implements Serializable {
      */
     private void creerEvenementsRecents() {
         evenementsRecents = new ArrayList<>();
-        evenementsRecents.add(new EvenementData("Concert Jazz Festival", "15/04/2026", 45, "Actif"));
-        evenementsRecents.add(new EvenementData("Soirée Gala Entreprise", "22/04/2026", 120, "Complet"));
-        evenementsRecents.add(new EvenementData("Conférence Tech 2026", "05/05/2026", 80, "Actif"));
-        evenementsRecents.add(new EvenementData("Festival d'Été", "15/06/2026", 200, "Bientôt"));
+        List<entities.Evenement> realEvents = evenementService.trouverEvenementsParOrganisateur(authController.getUtilisateurConnecte().getId());
+        
+        int count = 0;
+        for (entities.Evenement evt : realEvents) {
+            String dateFormatted = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(evt.getDateEvenement());
+            evenementsRecents.add(new EvenementData(evt.getTitre(), dateFormatted, evt.getCapaciteTotale(), "Actif"));
+            count++;
+            if (count >= 5) break;
+        }
     }
     
     /**
@@ -118,6 +126,13 @@ public class DashboardOrgaBean implements Serializable {
      */
     public String creerEvenement() {
         return "creer_evenement?faces-redirect=true";
+    }
+    
+    /**
+     * Navigation vers la liste des événements
+     */
+    public String voirMesEvenements() {
+        return "mes_evenements?faces-redirect=true";
     }
     
     // Getters pour les taux (simulés)
