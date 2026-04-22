@@ -6,99 +6,133 @@
                 xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets"
                 template="/WEB-INF/public_template.xhtml">
-    
-    <ui:define name="title">EventPlatform - Découvrez les meilleurs événements</ui:define>
-    
+
+    <ui:define name="title">EventPlatform — Découvrez les meilleurs événements</ui:define>
+
     <ui:define name="head">
         <link rel="stylesheet" href="#{request.contextPath}/resources/css/index.css"/>
     </ui:define>
-    
+
     <ui:define name="content">
-        <!-- Hero Section -->
+
+        <!-- ═══ Hero ═══ -->
         <section class="hero-section">
             <div class="container">
                 <h1 class="hero-title">Découvrez des événements extraordinaires</h1>
-                <p class="hero-subtitle">Trouvez et réservez les meilleurs événements près de chez vous</p>
-                
-                <!-- Barre de recherche -->
+                <p class="hero-subtitle">
+                    Trouvez et réservez les meilleurs événements près de chez vous
+                </p>
                 <div class="search-container">
-                    <h:form>
+                    <h:form id="formRecherche">
                         <div class="search-form">
-                            <p:inputText 
-                                value="#{indexController.rechercheTexte}"
-                                placeholder="Rechercher des événements, concerts, conférences..."
-                                styleClass="search-input"/>
-                            <p:commandButton 
-                                value="Rechercher"
-                                action="#{indexController.rechercher()}"
-                                styleClass="search-btn"
-                                update="@form"
-                                process="@form"/>
+                            <p:inputText id="searchInput"
+                                         value="#{indexController.rechercheTexte}"
+                                         placeholder="Rechercher des événements, concerts, conférences…"
+                                         styleClass="search-input"/>
+                            <p:commandButton value="Rechercher"
+                                             icon="pi pi-search"
+                                             action="#{indexController.rechercher()}"
+                                             styleClass="search-btn"
+                                             update="formRecherche secEventsList"
+                                             process="formRecherche"/>
                         </div>
                     </h:form>
                 </div>
             </div>
         </section>
-        
-        <!-- Section des événements -->
+
+        <!-- ═══ Grille d'événements ═══ -->
         <section class="main-content">
             <div class="container">
-                <h2 class="section-title">Événements populaires</h2>
-                
-                <!-- Grille d'événements avec Bootstrap -->
-                <div class="row g-4">
-                    <ui:repeat value="#{indexController.evenements}" var="event">
-                        <div class="col-lg-4 col-md-6 col-sm-12">
-                            <div class="card event-card">
-                                <!-- Image de l'événement -->
-                                <div class="event-image">
-                                    <i class="#{event.icone}"></i>
-                                    <div class="event-date-badge">
-                                        <h:outputText value="#{event.date}" escape="false"/>
+                <h2 class="section-title">Événements disponibles</h2>
+
+                <!-- h:panelGroup wrapping the whole list area to allow AJAX update -->
+                <h:panelGroup id="secEventsList" layout="block">
+
+                    <div class="row g-4">
+                        <ui:repeat value="#{indexController.evenementsAffiches}" var="event">
+                            <div class="col-lg-4 col-md-6 col-sm-12">
+                                <div class="card event-card">
+
+                                    <div class="event-image">
+                                        <!-- h:outputText pour l'icône évite les problèmes
+                                             de balise vide auto-fermante en Facelets -->
+                                        <span class="#{indexController.getIcone(event)}"
+                                              style="font-size:56px;color:rgba(255,255,255,.85);">
+                                        </span>
+                                        <div class="event-date-badge">
+                                            <h:outputText value="#{event.dateEvenement}">
+                                                <f:convertDateTime pattern="dd MMM"
+                                                                   timeZone="UTC" locale="fr"/>
+                                            </h:outputText>
+                                        </div>
                                     </div>
-                                </div>
-                                
-                                <!-- Corps de la carte -->
-                                <div class="event-body">
-                                    <h5 class="event-title">#{event.titre}</h5>
-                                    
-                                    <div class="event-location">
-                                        <i class="pi pi-map-marker"></i>
-                                        #{event.lieu}
+
+                                    <div class="event-body">
+                                        <h5 class="event-title">#{event.titre}</h5>
+
+                                        <div class="event-location">
+                                            <span class="pi pi-map-marker"
+                                                  style="color:#0047FF;margin-right:4px;">
+                                            </span>
+                                            #{event.lieu}
+                                        </div>
+
+                                        <div class="event-price">
+                                            Std&#160;: #{event.prixStandard}&#160;FCFA
+                                            &#160;|&#160;
+                                            VIP&#160;: #{event.prixVip}&#160;FCFA
+                                        </div>
+
+                                        <p class="event-description">#{event.description}</p>
+
+                                        <h:form>
+                                            <p:commandButton
+                                                value="Voir les détails / Réserver"
+                                                styleClass="btn-event"
+                                                action="#{indexController.voirDetails(event)}"
+                                                process="@this"/>
+                                        </h:form>
                                     </div>
-                                    
-                                    <div class="event-price">#{event.prix}</div>
-                                    
-                                    <p class="event-description">#{event.description}</p>
-                                    
-                                    <h:form>
-                                        <p:commandButton 
-                                            value="Voir les détails"
-                                            styleClass="btn-event"
-                                            action="#{indexController.voirDetails(event)}"
-                                            update=":growl"
-                                            process="@this"/>
-                                    </h:form>
                                 </div>
                             </div>
-                        </div>
-                    </ui:repeat>
-                </div>
-                
-                <!-- Section d'appel à l'action -->
+                        </ui:repeat>
+                    </div>
+
+                    <!--
+                        p:outputPanel : composant PrimeFaces équivalent à h:panelGroup
+                        mais mieux reconnu par NetBeans et GlassFish.
+                        rendered= fonctionne correctement dessus.
+                    -->
+                    <p:outputPanel rendered="#{indexController.evenementsAffiches.empty}"
+                                   style="display:block;text-align:center;padding:60px 20px;color:#6c757d;">
+                        <p style="font-size:64px;margin:0 0 16px;">&#128197;</p>
+                        <h4 style="margin-bottom:8px;">
+                            Aucun événement disponible pour l'instant.
+                        </h4>
+                        <p>Revenez bientôt !</p>
+                    </p:outputPanel>
+
+                </h:panelGroup>
+            </div>
+        </section>
+
+        <!-- ═══ CTA Organisateur ═══ -->
+        <section style="padding:60px 20px;background:#fff;">
+            <div class="container">
                 <div class="cta-section">
-                    <h3 class="cta-title">Vous organisez des événements ?</h3>
+                    <h2 class="cta-title">Vous organisez un événement ?</h2>
                     <p class="cta-subtitle">
-                        Rejoignez EventPlatform et commencez à vendre vos billets dès aujourd'hui
+                        Créez votre compte organisateur, publiez vos événements
+                        et gérez vos billets avec QR codes sécurisés.
                     </p>
-                    <h:form>
-                        <h:link outcome="login" styleClass="btn-cta">
-                            <i class="pi pi-plus"></i>
-                            Créer un événement
-                        </h:link>
-                    </h:form>
+                    <h:link outcome="register" styleClass="btn-cta">
+                        <span class="pi pi-plus-circle" style="margin-right:8px;"></span>
+                        Devenir organisateur
+                    </h:link>
                 </div>
             </div>
         </section>
+
     </ui:define>
 </ui:composition>

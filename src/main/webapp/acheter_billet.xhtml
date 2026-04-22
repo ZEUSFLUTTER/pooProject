@@ -1,0 +1,210 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">Acheter un billet — EventPlatform</ui:define>
+
+    <ui:define name="head">
+        <style>
+            .achat-wrap   { max-width:600px; margin:0 auto; }
+            .achat-card   { background:#fff; border-radius:16px;
+                            box-shadow:0 4px 24px rgba(0,71,255,.10); padding:32px; }
+            .achat-banner { background:linear-gradient(135deg,#0047FF,#0039CC);
+                            border-radius:10px; padding:20px; color:#fff; margin-bottom:24px; }
+            .achat-banner h3 { margin:0 0 6px; font-size:20px; }
+            .achat-banner p  { margin:0; opacity:.85; font-size:13px; }
+            .choix-grid   { display:grid; grid-template-columns:1fr 1fr; gap:16px;
+                            margin-bottom:24px; }
+            .choix-box    { border:2px solid #E5E7EB; border-radius:12px; padding:20px;
+                            cursor:pointer; transition:.2s; text-align:center; }
+            .choix-box:hover  { border-color:#0047FF; background:#EEF2FF; }
+            .choix-box.sel    { border-color:#0047FF; background:#EEF2FF; }
+            .choix-type   { font-size:16px; font-weight:700; margin-bottom:6px; }
+            .choix-prix   { font-size:22px; font-weight:700; color:#0047FF; }
+            .choix-dispo  { font-size:12px; color:#6c757d; margin-top:4px; }
+            .recap-ligne  { display:flex; justify-content:space-between;
+                            padding:10px 0; border-bottom:1px solid #F3F4F6; font-size:14px; }
+            .recap-total  { display:flex; justify-content:space-between;
+                            padding:14px 0; font-size:18px; font-weight:700; color:#0047FF; }
+            .btn-acheter  { width:100%; padding:16px; background:#0047FF; color:#fff;
+                            border:none; border-radius:10px; font-size:17px; font-weight:700;
+                            cursor:pointer; transition:.2s; margin-top:20px;
+                            display:block; }
+            .btn-acheter:hover    { background:#0039CC; }
+            .btn-acheter-dis      { width:100%; padding:16px; background:#B0BEC5; color:#fff;
+                                    border:none; border-radius:10px; font-size:17px; font-weight:700;
+                                    cursor:not-allowed; margin-top:20px; display:block; }
+        </style>
+    </ui:define>
+
+    <ui:define name="pageIcon"><span class="pi pi-shopping-cart"></span></ui:define>
+    <ui:define name="pageTitle">Acheter un billet</ui:define>
+
+    <ui:define name="content">
+        <div class="achat-wrap">
+            <h:form id="formAchat">
+                <p:growl id="msgsAchat" showDetail="true" life="8000"/>
+
+                <!-- ── Cas nominal : événement en session ── -->
+                <p:outputPanel rendered="#{sessionScope.evenementDetail != null}" style="display:block">
+
+                    <div class="achat-card">
+
+                        <!-- Bannière événement -->
+                        <div class="achat-banner">
+                            <h3>#{sessionScope.evenementDetail.titre}</h3>
+                            <p>
+                                <span class="pi pi-map-marker" style="margin-right:4px;"></span>
+                                #{sessionScope.evenementDetail.lieu}
+                                &#160;&#183;&#160;
+                                <h:outputText value="#{sessionScope.evenementDetail.dateEvenement}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="UTC"/>
+                                </h:outputText>
+                            </p>
+                        </div>
+
+                        <!-- Choix du type -->
+                        <p style="font-weight:600;margin-bottom:12px;">
+                            Choisissez votre type de billet
+                        </p>
+
+                        <div class="choix-grid">
+
+                            <!-- Standard -->
+                            <div class="choix-box" id="boxSTD"
+                                 onclick="selectType('STANDARD',this)">
+                                <div class="choix-type">🎫 Standard</div>
+                                <div class="choix-prix">
+                                    #{sessionScope.evenementDetail.prixStandard} FCFA
+                                </div>
+                                <div class="choix-dispo">
+                                    <!--
+                                        CORRECTION EL : pas de guillemets simples dans
+                                        une EL imbriquée — on passe par une propriété
+                                        Java (typeTicketStandard) déjà résolue côté bean.
+                                    -->
+                                    #{ticketController.placesStandardDisponibles()} places dispo
+                                </div>
+                            </div>
+
+                            <!-- VIP -->
+                            <div class="choix-box" id="boxVIP"
+                                 onclick="selectType('VIP',this)">
+                                <div class="choix-type">⭐ VIP</div>
+                                <div class="choix-prix">
+                                    #{sessionScope.evenementDetail.prixVip} FCFA
+                                </div>
+                                <div class="choix-dispo">
+                                    #{ticketController.placesVIPDisponibles()} places dispo
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!--
+                            h:inputHidden standard : rend un <input type="hidden">
+                            avec id et name prévisibles, modifiable par JS
+                            et soumis normalement avec le formulaire JSF.
+                        -->
+                        <h:inputHidden id="typeChoisi"
+                                       value="#{ticketController.typeTicketChoisi}"/>
+
+                        <!-- Récapitulatif -->
+                        <div style="background:#F8FAFC;border-radius:10px;
+                                    padding:20px;margin-bottom:8px;">
+                            <p style="font-weight:600;margin:0 0 12px;">Récapitulatif</p>
+                            <div class="recap-ligne">
+                                <span>Événement</span>
+                                <span>#{sessionScope.evenementDetail.titre}</span>
+                            </div>
+                            <div class="recap-ligne">
+                                <span>Type sélectionné</span>
+                                <span id="recapType" style="font-weight:600;">
+                                    Aucun choix
+                                </span>
+                            </div>
+                            <div class="recap-total">
+                                <span>Total</span>
+                                <span id="recapPrix">— FCFA</span>
+                            </div>
+                        </div>
+
+                        <!-- Bouton désactivé par défaut, activé par JS après sélection -->
+                        <button type="button" id="btnAcheteurDis" class="btn-acheter-dis">
+                            Sélectionnez un type de billet
+                        </button>
+
+                        <p:commandButton id="btnAcheter"
+                                         value="Confirmer l'achat"
+                                         icon="pi pi-check-circle"
+                                         action="#{ticketController.acheterDepuisDetail(sessionScope.evenementDetail.id)}"
+                                         update="msgsAchat"
+                                         process="formAchat"
+                                         styleClass="btn-acheter"
+                                         style="display:none;"/>
+
+                        <div style="text-align:center;margin-top:16px;">
+                            <h:link outcome="index"
+                                    style="color:#6c757d;font-size:13px;">
+                                ← Retour aux événements
+                            </h:link>
+                        </div>
+
+                    </div>
+                </p:outputPanel>
+
+                <!-- ── Aucun événement en session ── -->
+                <p:outputPanel rendered="#{sessionScope.evenementDetail == null}" style="display:block"
+                              style="text-align:center;padding:80px 20px;">
+                    <p style="font-size:48px;color:#f57c00;">
+                        <span class="pi pi-exclamation-triangle"></span>
+                    </p>
+                    <h4>Aucun événement sélectionné.</h4>
+                    <h:link outcome="index" style="color:#0047FF;">
+                        ← Retour à l'accueil
+                    </h:link>
+                </p:outputPanel>
+
+            </h:form>
+        </div>
+
+        <script>
+        (function() {
+            // Lire les prix depuis les données JSF rendues côté serveur
+            var prixStd = parseFloat('#{sessionScope.evenementDetail != null ?
+                sessionScope.evenementDetail.prixStandard : 0}') || 0;
+            var prixVip = parseFloat('#{sessionScope.evenementDetail != null ?
+                sessionScope.evenementDetail.prixVip : 0}') || 0;
+
+            window.selectType = function(type, el) {
+                // Réinitialiser visuellement toutes les boxes
+                document.querySelectorAll('.choix-box').forEach(function(b) {
+                    b.classList.remove('sel');
+                });
+                el.classList.add('sel');
+
+                // Mettre à jour l'input caché JSF (préfixé par l'id du form)
+                var hidden = document.getElementById('formAchat:typeChoisi');
+                if (hidden) hidden.value = type;
+
+                // Récapitulatif
+                var prix = (type === 'VIP') ? prixVip : prixStd;
+                document.getElementById('recapType').textContent = type;
+                document.getElementById('recapPrix').textContent =
+                    prix.toLocaleString('fr-FR') + ' FCFA';
+
+                // Afficher le vrai bouton, masquer le faux
+                document.getElementById('btnAcheteurDis').style.display = 'none';
+                var btn = document.getElementById('formAchat:btnAcheter');
+                if (btn) btn.style.display = 'block';
+            };
+        })();
+        </script>
+
+    </ui:define>
+</ui:composition>

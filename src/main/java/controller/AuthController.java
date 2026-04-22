@@ -67,8 +67,8 @@ public class AuthController implements Serializable {
                     return "dashboard_client?faces-redirect=true";
                     
                 case EMPLOYE: 
-                    System.out.println("Redirection EMPLOYE -> dashboard_client.xhtml");
-                    return "dashboard_client?faces-redirect=true";
+                    System.out.println("Redirection EMPLOYE -> scan_qr.xhtml");
+                    return "scan_qr?faces-redirect=true";
                     
                 default: 
                     System.out.println("Rôle non reconnu, redirection vers index");

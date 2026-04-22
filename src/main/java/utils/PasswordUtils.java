@@ -1,55 +1,59 @@
 package utils;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import org.mindrot.jbcrypt.BCrypt;
 
 /**
- * Utilitaire pour le hachage et la vérification des mots de passe
- * Utilise l'algorithme SHA-256
- * @author COMLAN
+ * Utilitaire pour le hachage sécurisé des mots de passe.
+ * Utilise BCrypt (sel automatique, résistant aux attaques brute-force).
+ *
+ * MIGRATION depuis SHA-256 :
+ *   - Les anciens hashes SHA-256 (ne commencent PAS par "$2a$")
+ *     sont détectés automatiquement en fallback.
+ *   - A la prochaine connexion réussie, re-hacher en BCrypt.
  */
 public class PasswordUtils {
 
-    /**
-     * Hache un mot de passe en utilisant SHA-256
-     * @param password Le mot de passe en clair
-     * @return Le mot de passe hashé en hexadécimal
-     */
+    private static final int BCRYPT_ROUNDS = 10;
+
     public static String hashPassword(String password) {
+        if (password == null || password.isEmpty()) {
+            throw new IllegalArgumentException("Le mot de passe ne peut pas etre vide");
+        }
+        return BCrypt.hashpw(password, BCrypt.gensalt(BCRYPT_ROUNDS));
+    }
+
+    public static boolean verifyPassword(String password, String storedHash) {
+        if (password == null || storedHash == null) return false;
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] encodedHash = digest.digest(password.getBytes());
-            return bytesToHex(encodedHash);
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("Erreur de hachage du mot de passe", e);
-        }
-    }
-
-    /**
-     * Vérifie si un mot de passe en clair correspond à un hash
-     * @param password Le mot de passe en clair à vérifier
-     * @param hash Le hash stocké en base de données
-     * @return true si le mot de passe correspond, false sinon
-     */
-    public static boolean verifyPassword(String password, String hash) {
-        String passwordHash = hashPassword(password);
-        return passwordHash.equals(hash);
-    }
-
-    /**
-     * Convertit un tableau de bytes en chaîne hexadécimale
-     * @param bytes Le tableau de bytes
-     * @return La représentation hexadécimale
-     */
-    private static String bytesToHex(byte[] bytes) {
-        StringBuilder hexString = new StringBuilder();
-        for (byte b : bytes) {
-            String hex = Integer.toHexString(0xff & b);
-            if (hex.length() == 1) {
-                hexString.append('0');
+            if (storedHash.startsWith("$2a$") || storedHash.startsWith("$2b$")) {
+                return BCrypt.checkpw(password, storedHash);
+            } else {
+                return sha256Legacy(password).equals(storedHash);
             }
-            hexString.append(hex);
+        } catch (Exception e) {
+            return false;
         }
-        return hexString.toString();
+    }
+
+    public static boolean isBcryptHash(String storedHash) {
+        return storedHash != null &&
+               (storedHash.startsWith("$2a$") || storedHash.startsWith("$2b$"));
+    }
+
+    private static String sha256Legacy(String password) {
+        try {
+            java.security.MessageDigest digest =
+                java.security.MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(password.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : hash) {
+                String h = Integer.toHexString(0xff & b);
+                if (h.length() == 1) hex.append('0');
+                hex.append(h);
+            }
+            return hex.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-256 non disponible", e);
+        }
     }
 }

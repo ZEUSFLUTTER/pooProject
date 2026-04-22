@@ -459,12 +459,27 @@
                                     value="Dashboard" 
                                     icon="pi pi-chart-bar"
                                     outcome="dashboard_orga?faces-redirect=true"/>
-                                
+                                <p:menuitem 
+                                    value="Mes Événements" 
+                                    icon="pi pi-calendar"
+                                    outcome="mes_evenements?faces-redirect=true"/>
+                                <p:menuitem 
+                                    value="Créer un événement" 
+                                    icon="pi pi-plus-circle"
+                                    outcome="creer_evenement?faces-redirect=true"/>
                                 <p:menuitem 
                                     value="Employés" 
                                     icon="pi pi-users"
                                     outcome="manage_employees?faces-redirect=true"
                                     rendered="#{authController.utilisateurConnecte.personneMorale}"/>
+                            </p:menu>
+
+                            <div class="sidebar-menu-label">Billetterie</div>
+                            <p:menu styleClass="sidebar-menu-items">
+                                <p:menuitem 
+                                    value="Scanner QR" 
+                                    icon="pi pi-qrcode"
+                                    outcome="scan_qr?faces-redirect=true"/>
                             </p:menu>
                             
                             <div class="sidebar-menu-label">Compte</div>
@@ -476,28 +491,36 @@
                             </p:menu>
                         </h:panelGroup>
                         
-                        <!-- ========== MENU CLIENT & EMPLOYE ========== -->
-                        <h:panelGroup rendered="#{authController.utilisateurConnecte.role == 'CLIENT' or authController.utilisateurConnecte.role == 'EMPLOYE'}">
+                        <!-- ========== MENU CLIENT ========== -->
+                        <h:panelGroup rendered="#{authController.utilisateurConnecte.role == 'CLIENT'}">
                             <div class="sidebar-menu-label">Billetterie</div>
                             <p:menu styleClass="sidebar-menu-items">
                                 <p:menuitem 
                                     value="Mes Billets" 
                                     icon="pi pi-ticket"
                                     outcome="dashboard_client?faces-redirect=true"/>
-                                
                                 <p:menuitem 
-                                    value="Découvrir" 
+                                    value="Découvrir les événements" 
                                     icon="pi pi-search"
                                     outcome="index?faces-redirect=true"/>
                             </p:menu>
-                            
                             <div class="sidebar-menu-label">Compte</div>
                             <p:menu styleClass="sidebar-menu-items">
                                 <p:menuitem 
                                     value="Mon Profil" 
                                     icon="pi pi-user-edit"
-                                    outcome="client_settings?faces-redirect=true"
-                                    rendered="#{authController.utilisateurConnecte.role == 'CLIENT'}"/>
+                                    outcome="client_settings?faces-redirect=true"/>
+                            </p:menu>
+                        </h:panelGroup>
+
+                        <!-- ========== MENU EMPLOYE ========== -->
+                        <h:panelGroup rendered="#{authController.utilisateurConnecte.role == 'EMPLOYE'}">
+                            <div class="sidebar-menu-label">Validation</div>
+                            <p:menu styleClass="sidebar-menu-items">
+                                <p:menuitem 
+                                    value="Scanner QR" 
+                                    icon="pi pi-qrcode"
+                                    outcome="scan_qr?faces-redirect=true"/>
                             </p:menu>
                         </h:panelGroup>
                     </h:form>

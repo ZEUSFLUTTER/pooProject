@@ -1,0 +1,347 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">Scanner QR — Validation Billets</ui:define>
+
+    <ui:define name="head">
+        <!--
+            jsQR : bibliothèque de décodage QR code en JavaScript pur.
+            Fonctionne sur tout appareil (mobile, tablette, PC) sans plugin.
+            Aucune donnée n'est envoyée à l'extérieur : le décodage est local.
+        -->
+        <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"/>
+        <style>
+            .scan-wrap   { max-width:720px; margin:0 auto; }
+            .scan-card   { background:#fff; border-radius:16px;
+                           box-shadow:0 4px 24px rgba(0,71,255,.10);
+                           padding:28px; margin-bottom:20px; }
+            #videoEl     { width:100%; border-radius:10px; display:block;
+                           background:#111; min-height:220px; }
+            #canvasEl    { display:none; }
+            .btn-scan    { background:#0047FF; color:#fff; border:none;
+                           padding:11px 26px; border-radius:8px; font-size:15px;
+                           font-weight:600; cursor:pointer; margin-right:8px;
+                           transition:opacity .2s; }
+            .btn-scan:hover   { opacity:.85; }
+            .btn-stop    { background:#6c757d; color:#fff; border:none;
+                           padding:11px 26px; border-radius:8px; font-size:15px;
+                           font-weight:600; cursor:pointer; }
+            .result-box  { border-radius:12px; padding:18px 20px;
+                           font-size:17px; font-weight:700; text-align:center;
+                           margin-top:14px; display:none; }
+            .result-ok   { background:#e8f5e9; color:#2e7d32; border:2px solid #a5d6a7; }
+            .result-err  { background:#ffebee; color:#c62828; border:2px solid #ef9a9a; }
+            .warn-https  { background:#fffde7; color:#f57f17; border:1px solid #ffe082;
+                           border-radius:8px; padding:10px 14px; font-size:13px;
+                           margin-bottom:16px; display:none; }
+            .scan-info   { font-size:13px; color:#6c757d; margin-top:10px; }
+            .result-ok-jsf  { background:#e8f5e9; color:#2e7d32;
+                               border:2px solid #a5d6a7; border-radius:12px;
+                               padding:16px; font-size:16px; font-weight:700; text-align:center; }
+            .result-err-jsf { background:#ffebee; color:#c62828;
+                               border:2px solid #ef9a9a; border-radius:12px;
+                               padding:16px; font-size:16px; font-weight:700; text-align:center; }
+            .network-url { font-family:monospace; font-size:13px; background:#f0f4f8;
+                           padding:6px 12px; border-radius:6px; color:#0047FF;
+                           display:block; margin:8px auto; word-break:break-all;
+                           max-width:500px; }
+        </style>
+    </ui:define>
+
+    <ui:define name="pageIcon"><i class="pi pi-qrcode"></i></ui:define>
+    <ui:define name="pageTitle">Validation des Billets</ui:define>
+
+    <ui:define name="content">
+        <div class="scan-wrap">
+
+            <!-- ═══ Info réseau local pour scan depuis un autre appareil ═══ -->
+            <div class="scan-card" style="background:#EEF2FF;border:1px solid #C7D2FE;">
+                <h4 style="margin:0 0 10px;color:#1B3A8A;">
+                    <i class="pi pi-wifi" style="margin-right:6px;"></i>
+                    Scan depuis un autre appareil sur le même réseau
+                </h4>
+                <p style="font-size:13px;color:#374151;margin:0 0 10px;">
+                    Un tiers (mobile, tablette) peut valider des billets en accédant
+                    directement à l'API REST ci-dessous, ou en ouvrant cette page sur
+                    son appareil.
+                </p>
+                <p style="font-size:13px;color:#374151;margin:0;">
+                    URL de l'API de validation (POST JSON) :
+                </p>
+                <span id="apiUrl" class="network-url">
+                    Calcul en cours…
+                </span>
+                <p class="scan-info">
+                    Corps attendu : <code>{"qrContent":"EVT-XXXXXXXXXXXX|signature"}</code>
+                </p>
+            </div>
+
+            <!-- ═══ Onglets Webcam / Saisie manuelle ═══ -->
+            <p:tabView style="border:none;">
+
+                <!-- ─── Onglet 1 : Scan webcam ─── -->
+                <p:tab title="📷  Webcam (cet appareil)">
+                    <div class="scan-card">
+
+                        <!-- Alerte HTTPS (certains navigateurs bloquent la webcam en HTTP) -->
+                        <div id="warnHttps" class="warn-https">
+                            ⚠️ La caméra peut nécessiter HTTPS. Si le bouton ne fonctionne pas,
+                            utilisez la saisie manuelle ou accédez via HTTPS.
+                        </div>
+
+                        <div style="margin-bottom:14px;position:relative;">
+                            <video id="videoEl" autoplay="autoplay" playsinline="true"
+                                   muted="muted"/>
+                            <canvas id="canvasEl"/>
+                        </div>
+
+                        <div id="scanResult" class="result-box"/>
+
+                        <div style="margin-top:14px;text-align:center;">
+                            <button type="button" class="btn-scan" id="btnDemarrer"
+                                    onclick="demarrerScan()">
+                                ▶ Démarrer le scan
+                            </button>
+                            <button type="button" class="btn-stop" id="btnArreter"
+                                    onclick="arreterScan()" style="display:none;">
+                                ⏹ Arrêter
+                            </button>
+                        </div>
+                        <p class="scan-info" style="text-align:center;">
+                            Pointez la caméra vers le QR code du billet.
+                            La validation est automatique à la détection.
+                        </p>
+                    </div>
+                </p:tab>
+
+                <!-- ─── Onglet 2 : Saisie manuelle (JSF) ─── -->
+                <p:tab title="⌨️  Saisie manuelle">
+                    <div class="scan-card">
+                        <h:form id="formManuel">
+                            <p:growl id="msgsManuel" showDetail="true" life="8000"/>
+
+                            <p style="color:#6c757d;margin-bottom:14px;font-size:14px;">
+                                Collez ici le contenu brut du QR code
+                                (format : <code>EVT-XXXXXXXXXXXX|signature</code>).
+                            </p>
+
+                            <p:inputTextarea id="qrInput"
+                                             value="#{ticketController.contenuQRSaisi}"
+                                             rows="3"
+                                             style="width:100%;font-family:monospace;font-size:13px;"
+                                             placeholder="EVT-XXXXXXXXXXXX|hmac_signature…"/>
+
+                            <div style="margin-top:12px;text-align:right;">
+                                <p:commandButton value="Valider le billet"
+                                                 icon="pi pi-check-circle"
+                                                 action="#{ticketController.validerQR}"
+                                                 update="zoneResultat msgsManuel qrInput"
+                                                 process="formManuel"
+                                                 style="background:#0047FF;border:none;"/>
+                            </div>
+
+                            <!-- Résultat de validation — composants JSF (rendered fonctionne) -->
+                            <h:panelGroup id="zoneResultat" layout="block"
+                                          style="margin-top:16px;">
+                                <h:panelGroup layout="block"
+                                              styleClass="result-ok-jsf"
+                                              rendered="#{ticketController.validationFaite
+                                                          and ticketController.validationOK}">
+                                    ✅ #{ticketController.resultatValidation}
+                                </h:panelGroup>
+                                <h:panelGroup layout="block"
+                                              styleClass="result-err-jsf"
+                                              rendered="#{ticketController.validationFaite
+                                                          and !ticketController.validationOK}">
+                                    ❌ #{ticketController.resultatValidation}
+                                </h:panelGroup>
+                            </h:panelGroup>
+
+                        </h:form>
+                    </div>
+                </p:tab>
+
+                <!-- ─── Onglet 3 : Scan depuis un autre appareil (page mobile) ─── -->
+                <p:tab title="📱  Autre appareil (réseau local)">
+                    <div class="scan-card">
+                        <h4 style="margin-top:0;color:#1B3A8A;">
+                            Comment scanner depuis un mobile / tablette
+                        </h4>
+                        <ol style="font-size:14px;color:#374151;padding-left:20px;line-height:2;">
+                            <li>Connecter l'appareil au <strong>même réseau Wi-Fi</strong> que le serveur.</li>
+                            <li>Ouvrir un navigateur sur l'appareil et accéder à :
+                                <span id="urlMobile" class="network-url">Calcul en cours…</span>
+                            </li>
+                            <li>Se connecter avec un compte <strong>ORGANISATEUR</strong> ou <strong>EMPLOYÉ</strong>.</li>
+                            <li>Aller dans le menu <strong>"Scanner QR"</strong> et utiliser l'onglet Webcam.</li>
+                        </ol>
+                        <div style="background:#FFF3E0;border:1px solid #FFB74D;border-radius:8px;padding:12px;font-size:13px;color:#E65100;margin-top:12px;">
+                            <strong>⚠️ Caméra sur HTTP :</strong> La plupart des navigateurs mobiles
+                            n'autorisent l'accès à la caméra qu'en HTTPS ou sur localhost.
+                            Si la caméra ne fonctionne pas, utilisez l'onglet
+                            "Saisie manuelle" en collant le contenu du QR code.
+                        </div>
+                    </div>
+                </p:tab>
+
+            </p:tabView>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════
+             Script : détection réseau + scan webcam via jsQR
+        ════════════════════════════════════════════════════ -->
+        <script>
+        (function() {
+
+            /* ── Calcul dynamique de l'URL serveur (IP locale) ── */
+            var serverBase = window.location.protocol + '//' + window.location.host;
+            var ctxPath    = '#{request.contextPath}';
+            var apiUrl     = serverBase + ctxPath + '/resources/tickets/valider';
+            var pageUrl    = serverBase + ctxPath + '/scan_qr.xhtml';
+
+            var elApi  = document.getElementById('apiUrl');
+            var elMob  = document.getElementById('urlMobile');
+            if (elApi) elApi.textContent  = apiUrl;
+            if (elMob) elMob.textContent  = pageUrl;
+
+            /* ── Variables de scan ── */
+            var videoEl   = null;
+            var canvasEl  = null;
+            var stream    = null;
+            var scanning  = false;
+            var animFrame = null;
+
+            /* ── Démarrer le scan ── */
+            window.demarrerScan = function() {
+                videoEl  = document.getElementById('videoEl');
+                canvasEl = document.getElementById('canvasEl');
+
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    afficherResultat(false, 'Caméra non supportée par ce navigateur.');
+                    document.getElementById('warnHttps').style.display = 'block';
+                    return;
+                }
+
+                navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: { ideal: 640 } }
+                })
+                .then(function(s) {
+                    stream  = s;
+                    videoEl.srcObject = s;
+                    videoEl.play();
+                    scanning = true;
+
+                    document.getElementById('btnDemarrer').style.display = 'none';
+                    document.getElementById('btnArreter').style.display  = 'inline-block';
+                    document.getElementById('scanResult').style.display  = 'none';
+
+                    animFrame = requestAnimationFrame(scanFrame);
+                })
+                .catch(function(err) {
+                    console.warn('Caméra inaccessible :', err);
+                    document.getElementById('warnHttps').style.display = 'block';
+                    afficherResultat(false,
+                        'Caméra inaccessible (' + err.message + '). '
+                        + 'Utilisez la saisie manuelle ou accédez en HTTPS.');
+                });
+            };
+
+            /* ── Arrêter le scan ── */
+            window.arreterScan = function() {
+                scanning = false;
+                if (animFrame) cancelAnimationFrame(animFrame);
+                if (stream)    stream.getTracks().forEach(function(t){ t.stop(); });
+                stream = null;
+                document.getElementById('btnDemarrer').style.display = 'inline-block';
+                document.getElementById('btnArreter').style.display  = 'none';
+            };
+
+            /* ── Boucle d'analyse frame par frame ── */
+            function scanFrame() {
+                if (!scanning || !videoEl || !canvasEl) return;
+
+                if (videoEl.readyState >= videoEl.HAVE_ENOUGH_DATA) {
+                    canvasEl.width  = videoEl.videoWidth;
+                    canvasEl.height = videoEl.videoHeight;
+                    var ctx = canvasEl.getContext('2d');
+                    ctx.drawImage(videoEl, 0, 0);
+
+                    var imgData = ctx.getImageData(0, 0, canvasEl.width, canvasEl.height);
+                    var code    = jsQR(imgData.data, imgData.width, imgData.height, {
+                        inversionAttempts: 'dontInvert'
+                    });
+
+                    if (code && code.data) {
+                        arreterScan();
+                        envoyerValidation(code.data);
+                        return;
+                    }
+                }
+                animFrame = requestAnimationFrame(scanFrame);
+            }
+
+            /* ── Appel API REST (fonctionne cross-origin grâce aux headers CORS) ── */
+            function envoyerValidation(contenu) {
+                var div = document.getElementById('scanResult');
+                div.style.display = 'block';
+                div.className     = 'result-box';
+                div.textContent   = '⏳ Validation en cours…';
+
+                fetch(apiUrl, {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ qrContent: contenu })
+                })
+                .then(function(r) {
+                    return r.json().then(function(data) {
+                        return { status: r.status, data: data };
+                    });
+                })
+                .then(function(resp) {
+                    if (resp.data.statut === 'OK') {
+                        div.className = 'result-box result-ok';
+                        div.innerHTML =
+                            '✅ <strong>VALIDE</strong><br/>'
+                            + 'Événement : '  + esc(resp.data.evenement)  + '<br/>'
+                            + 'Titulaire : '  + esc(resp.data.titulaire)  + '<br/>'
+                            + 'Type : '       + esc(resp.data.type);
+                    } else {
+                        div.className = 'result-box result-err';
+                        div.innerHTML =
+                            '❌ <strong>REFUSÉ</strong><br/>'
+                            + esc(resp.data.message || 'Billet invalide.');
+                    }
+                    // Permettre un nouveau scan après 4 secondes
+                    setTimeout(function() {
+                        div.style.display = 'none';
+                        document.getElementById('btnDemarrer').style.display = 'inline-block';
+                    }, 4000);
+                })
+                .catch(function(err) {
+                    div.className = 'result-box result-err';
+                    div.innerHTML =
+                        '❌ <strong>Erreur réseau</strong><br/>'
+                        + 'Impossible de joindre le serveur : ' + esc(err.message) + '<br/>'
+                        + '<small>Vérifiez que l\'appareil est sur le même réseau.</small>';
+                });
+            }
+
+            /* ── Échappe HTML pour prévenir XSS dans innerHTML ── */
+            function esc(s) {
+                if (!s) return '';
+                return String(s)
+                    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            }
+
+        })();
+        </script>
+
+    </ui:define>
+</ui:composition>
