@@ -21,6 +21,14 @@ import services.ClientService;
 import services.EvenementService;
 import services.NotificationService;
 import services.ReservationService;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.qrcode.QRCodeWriter;
+import com.google.zxing.common.BitMatrix;
+
+import javax.imageio.ImageIO;
+import java.io.ByteArrayOutputStream;
+import java.util.Base64;
+import java.awt.image.BufferedImage;
 
 @Named("clientBean")
 @ViewScoped
@@ -61,6 +69,13 @@ public class ClientBean implements Serializable {
     // Notifications
     private List<Notification> notificationsClient;
     private long nbNotificationsNonLues = 0;
+    
+    private String qrCodeBase64;
+
+public String getQrCodeBase64() {
+    return qrCodeBase64;
+}
+
 
     @PostConstruct
     public void init() {
@@ -157,14 +172,56 @@ public class ClientBean implements Serializable {
         this.nbNotificationsNonLues = 0;
     }
 
-    public void chargerBillets() {
-        if (evenementId != null) {
-            billetsDisponibles = billetService.listerDisponibles(evenementId);
-        } else {
-            billetsDisponibles = null;
+//    public void chargerBillets() {
+//        if (evenementId != null) {
+//            billetsDisponibles = billetService.listerDisponibles(evenementId);
+//        } else {
+//            billetsDisponibles = null;
+//        }
+//        billetId = null;
+//    }
+    
+    public void genererQRCode(Reservation r) {
+        try {
+            String contenu = r.getNumeroRecu();
+
+            QRCodeWriter qrCodeWriter = new QRCodeWriter();
+            BitMatrix bitMatrix = qrCodeWriter.encode(contenu, BarcodeFormat.QR_CODE, 200, 200);
+
+            BufferedImage image = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB);
+
+            for (int x = 0; x < 200; x++) {
+                for (int y = 0; y < 200; y++) {
+                    image.setRGB(x, y, bitMatrix.get(x, y) ? 0x000000 : 0xFFFFFF);
+                }
+            }
+            
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            ImageIO.write(image, "png", baos);
+            byte[] bytes = baos.toByteArray();
+
+            qrCodeBase64 = Base64.getEncoder().encodeToString(bytes);
+
+        } catch (Exception e) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erreur", "Impossible de generer le QR Code"));
         }
-        billetId = null;
     }
+    
+    public void chargerBillets() {
+    if (evenementId != null) {
+        billetsDisponibles = billetService.listerDisponibles(evenementId);
+        if (billetsDisponibles.isEmpty()) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_WARN, "Info", "Aucun billet disponible pour cet événement."));
+        }
+    } else {
+        billetsDisponibles = null;
+    }
+    billetId = null;
+}
+    
+    
 
     public void acheterBillet() {
         try {
@@ -191,6 +248,7 @@ public class ClientBean implements Serializable {
 
             derniereReservation = reservationService.acheterBillet(clientSelectionne.getId(), billetId, quantite);
             afficherRecu = true;
+            genererQRCode(derniereReservation);
 
             FacesContext.getCurrentInstance().addMessage(null,
                 new FacesMessage(FacesMessage.SEVERITY_INFO, "Succes",
@@ -209,16 +267,95 @@ public class ClientBean implements Serializable {
             afficherRecu = false;
         }
     }
+    
+    public void reserverBillet() {
+    try {
+        if (clientSelectionne == null) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erreur", "Aucun client sélectionné."));
+            return;
+        }
+        if (evenementId == null) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erreur", "Veuillez sélectionner un événement."));
+            return;
+        }
+        if (billetId == null) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erreur", "Veuillez sélectionner un type de billet."));
+            return;
+        }
+        if (quantite == null || quantite < 1) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erreur", "La quantité doit être au moins 1."));
+            return;
+        }
+
+        // Appel à la méthode réservation
+        derniereReservation = reservationService.reserverBillet(clientSelectionne.getId(), billetId, quantite);
+        afficherRecu = true;
+        genererQRCode(derniereReservation);
+
+        FacesContext.getCurrentInstance().addMessage(null,
+            new FacesMessage(FacesMessage.SEVERITY_INFO, "Succès",
+                "Réservation enregistrée ! Votre numéro de reçu : " + derniereReservation.getNumeroRecu()
+                + " (valable 7 jours pour paiement)"));
+
+        // Rafraîchir les données
+        evenementsPublies = evenementService.listerPublies();
+        reservationsClient = reservationService.listerParClient(clientSelectionne.getId());
+        if (evenementId != null) {
+            billetsDisponibles = billetService.listerDisponibles(evenementId);
+        }
+
+    } catch (Exception e) {
+        FacesContext.getCurrentInstance().addMessage(null,
+            new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erreur", e.getMessage()));
+        afficherRecu = false;
+    }
+}
 
     public void voirRecu(Reservation r) {
         this.derniereReservation = r;
         this.afficherRecu = true;
+        // Generer le QR code automatiquement
+        genererQRCode(r);
     }
 
     public void fermerRecu() {
         this.afficherRecu = false;
         this.derniereReservation = null;
+        this.qrCodeBase64 = null;
     }
+    
+    public void payerReservation(Reservation r) {
+        try {
+            if (r == null || r.getId() == null) {
+                FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erreur", "Reservation invalide."));
+                return;
+            }
+            
+            // Appeler le service pour payer la reservation
+            reservationService.payerReservation(r.getId());
+            
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_INFO, "Succes", 
+                    "Paiement effectue avec succes ! Reservation confirmee."));
+            
+            // Rafraichir les reservations
+            if (clientSelectionne != null) {
+                reservationsClient = reservationService.listerParClient(clientSelectionne.getId());
+            }
+            
+        } catch (Exception e) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erreur", e.getMessage()));
+        }
+    }
+    
+    
+    
 
     // =============================================
     // SELECTITEMS pour les menus deroulants JSF
@@ -238,7 +375,8 @@ public class ClientBean implements Serializable {
         List<SelectItem> items = new ArrayList<>();
         if (billetsDisponibles != null) {
             for (Billet b : billetsDisponibles) {
-                items.add(new SelectItem(b.getId(), b.getTypeBillet() + " - " + b.getPrix() + " FCFA (" + b.getNbPlacesRestantes() + " dispo)"));
+                String prixFormate = String.format("%,.0f", b.getPrix());
+                items.add(new SelectItem(b.getId(), b.getTypeBillet() + " - " + prixFormate + " FCFA (" + b.getNbPlacesRestantes() + " dispo)"));
             }
         }
         return items;

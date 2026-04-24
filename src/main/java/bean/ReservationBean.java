@@ -92,6 +92,37 @@ public class ReservationBean implements Serializable {
         }
     }
 
+    public void reserver() {
+    try {
+        if (clientId == null || billetId == null || quantite == null || quantite < 1) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erreur", "Veuillez remplir tous les champs."));
+            return;
+        }
+
+        // Appel à la méthode réservation
+        derniereReservation = reservationService.reserverBillet(clientId, billetId, quantite);
+        afficherRecu = true;
+
+        FacesContext.getCurrentInstance().addMessage(null,
+            new FacesMessage(FacesMessage.SEVERITY_INFO, "Succès",
+                "Réservation enregistrée ! Votre numéro de reçu : " + derniereReservation.getNumeroRecu()
+                + " (valable 7 jours pour paiement)"));
+
+        // Rafraîchir les données
+        evenementsPublies = evenementService.listerPublies();
+        if (evenementId != null) {
+            billetsDisponibles = billetService.listerDisponibles(evenementId);
+        }
+
+    } catch (Exception e) {
+        FacesContext.getCurrentInstance().addMessage(null,
+            new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erreur", e.getMessage()));
+        afficherRecu = false;
+    }
+}
+    
+    
     public void rechercherRecu() {
         if (numeroRecuRecherche != null && !numeroRecuRecherche.trim().isEmpty()) {
             derniereReservation = reservationService.trouverParNumeroRecu(numeroRecuRecherche.trim());

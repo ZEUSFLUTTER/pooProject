@@ -76,6 +76,10 @@ public class Reservation implements Serializable {
     @Column(name = "statut")
     private StatutReservation statut = StatutReservation.CONFIRMEE;
 
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "date_expiration")
+    private Date dateExpiration;
+
     public Reservation() {
         this.dateReservation = new Date();
         this.numeroRecu = genererNumeroRecu();
@@ -110,6 +114,9 @@ public class Reservation implements Serializable {
 
     public StatutReservation getStatut() { return statut; }
     public void setStatut(StatutReservation statut) { this.statut = statut; }
+
+    public Date getDateExpiration() { return dateExpiration; }
+    public void setDateExpiration(Date dateExpiration) { this.dateExpiration = dateExpiration; }
 
     @Override
     public int hashCode() {

@@ -3,7 +3,7 @@
   <!-- Define Persistence Unit -->
   <persistence-unit name="EventGestPU" transaction-type="JTA">
     <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
-    <jta-data-source>java:app/event</jta-data-source>
+    <jta-data-source>java:app/Events</jta-data-source>
     <class>entities.Client</class>
     <class>entities.Personne</class>
     <class>entities.Organisateur</class>
@@ -12,12 +12,13 @@
     <class>entities.Billet</class>
     <class>entities.Reservation</class>
     <class>entities.Notification</class>
-    <exclude-unlisted-classes>true</exclude-unlisted-classes>
+    <exclude-unlisted-classes>false</exclude-unlisted-classes>
     <properties>
       <property name="eclipseLink.target-database" value="PostgreSQL"/>
       <property name="eclipselink.weaving" value="false"/>
       <property name="eclipselink.ddl-generation" value="create-or-extend-tables"/>
       <property name="eclipselink.ddl-generation.output-mode" value="database"/>
+      <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
     </properties>
   </persistence-unit>
 </persistence>
