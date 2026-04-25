@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template.xhtml">
+    <ui:define name="pageTitle">Mes Tickets</ui:define>
+    <ui:define name="content">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h1 class="mb-4">
+                                <i class="fas fa-ticket-alt"></i>
+                                Mes Tickets
+                            </h1>
+
+                            <!-- Messages -->
+                            <p:messages id="messages" showDetail="true" showSummary="false" closable="true"/>
+
+                            <!-- Section validation de ticket -->
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <p:panel header="Valider un ticket" toggleable="true" collapsed="true">
+                                        <h:form id="validationForm">
+                                            <div class="form-group">
+                                                <label for="codeQr">Code QR du ticket</label>
+                                                <p:inputText id="codeQr"
+                                                           value="#{clientTicketController.codeQrValidation}"
+                                                           placeholder="Scannez ou saisissez le code QR"
+                                                           styleClass="form-control"/>
+                                            </div>
+                                            <p:commandButton value="Valider le ticket"
+                                                           icon="fas fa-qrcode"
+                                                           action="#{clientTicketController.validerTicket}"
+                                                           update="@form,messages,ticketsTable"
+                                                           styleClass="btn btn-primary"/>
+                                            <p:commandButton value="Réinitialiser"
+                                                           icon="fas fa-undo"
+                                                           action="#{clientTicketController.reinitialiserValidation}"
+                                                           update="@form"
+                                                           styleClass="btn btn-secondary ml-2"/>
+                                        </h:form>
+                                    </p:panel>
+                                </div>
+                            </div>
+
+                            <!-- Liste des tickets -->
+                            <h:form id="ticketsForm">
+                            <p:dataTable id="ticketsTable"
+                                       value="#{clientTicketController.ticketsClient}"
+                                       var="ticket"
+                                       paginator="true"
+                                       rows="10"
+                                       paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                                       currentPageReportTemplate="Tickets {startRecord}-{endRecord} sur {totalRecords}"
+                                       emptyMessage="Vous n'avez encore acheté aucun ticket">
+
+                                <p:column headerText="Événement" sortBy="#{ticket.evenement.titre}">
+                                    <h:outputText value="#{ticket.evenement.titre}"/>
+                                </p:column>
+
+                                <p:column headerText="Date de l'événement" sortBy="#{ticket.evenement.dateEvenement}">
+                                    <h:outputText value="#{ticket.evenement.dateEvenement}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                                    </h:outputText>
+                                </p:column>
+
+                                <p:column headerText="Lieu">
+                                    <h:outputText value="#{ticket.evenement.lieu}"/>
+                                </p:column>
+
+                                <p:column headerText="Prix">
+                                    <h:outputText value="#{ticket.evenement.prixTicket} €"/>
+                                </p:column>
+
+                                <p:column headerText="Date d'achat">
+                                    <h:outputText value="#{ticket.dateAchat}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                                    </h:outputText>
+                                </p:column>
+
+                                <p:column headerText="Statut">
+                                    <p:badge value="#{clientTicketController.getLibelleStatut(ticket)}"
+                                           severity="#{ticket.statut.name() eq 'VENDU' ? 'success' :
+                                                      ticket.statut.name() eq 'UTILISE' ? 'secondary' :
+                                                      ticket.statut.name() eq 'ANNULE' ? 'danger' : 'info'}"/>
+                                </p:column>
+
+                                <p:column headerText="Code QR" style="width: 300px">
+                                    <div class="input-group">
+                                        <p:inputText value="#{ticket.codeQr}"
+                                                   readonly="true"
+                                                   styleClass="form-control form-control-sm"/>
+                                        <div class="input-group-append">
+                                            <p:commandButton value=""
+                                                           icon="fas fa-copy"
+                                                           title="Copier le code QR"
+                                                           onclick="navigator.clipboard.writeText('#{ticket.codeQr}')"
+                                                           styleClass="btn btn-sm btn-outline-secondary"/>
+                                        </div>
+                                    </div>
+                                </p:column>
+
+                                <p:column headerText="Actions" style="width: 150px">
+                                    <p:commandButton value="Imprimer"
+                                                   icon="fas fa-print"
+                                                   onclick="window.print()"
+                                                   styleClass="btn btn-sm btn-info"
+                                                   rendered="#{ticket.statut.name() eq 'VENDU'}"/>
+                                </p:column>
+                            </p:dataTable>
+                            </h:form>
+
+                            <!-- Statistiques -->
+                            <div class="row mt-4">
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Total Tickets</h5>
+                                            <h3 class="text-primary">
+                                                <h:outputText value="#{clientTicketController.ticketsClient.size()}"/>
+                                            </h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Tickets Valides</h5>
+                                            <h3 class="text-success">
+                                                <h:outputText value="#{clientTicketController.ticketsClient.stream().filter(t -> t.statut.name() eq 'VENDU').count()}"/>
+                                            </h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Tickets Utilisés</h5>
+                                            <h3 class="text-secondary">
+                                                <h:outputText value="#{clientTicketController.ticketsClient.stream().filter(t -> t.statut.name() eq 'UTILISE').count()}"/>
+                                            </h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Tickets Annulés</h5>
+                                            <h3 class="text-danger">
+                                                <h:outputText value="#{clientTicketController.ticketsClient.stream().filter(t -> t.statut.name() eq 'ANNULE').count()}"/>
+                                            </h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ui:define>
+</ui:composition>
