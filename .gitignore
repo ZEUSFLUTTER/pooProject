@@ -85,3 +85,7 @@ pids
 # Java specific
 hs_err_pid*
 replay_pid*
+
+#lost
+GUIDE_TECHNIQUE_BUILD.md
+RECAPITULATIF_MODIFICATIONS.md
